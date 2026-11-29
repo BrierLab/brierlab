@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-11-28T15:28:46.872Z",
+ "checkedAt": "2026-11-29T15:02:08.191Z",
  "trials": 505,
  "pastFinish": [
   {
@@ -53,19 +53,9 @@
    "status": "RECRUITING"
   },
   {
-   "nct": "NCT06775860",
-   "finish": "2026-11-25",
-   "status": "RECRUITING"
-  },
-  {
    "nct": "NCT07122401",
    "finish": "2026-11-26",
    "status": "RECRUITING"
-  },
-  {
-   "nct": "NCT03981796",
-   "finish": "2026-11-26",
-   "status": "ACTIVE_NOT_RECRUITING"
   },
   {
    "nct": "NCT07103148",
@@ -75,6 +65,11 @@
   {
    "nct": "NCT06660992",
    "finish": "2026-11-28",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT06641466",
+   "finish": "2026-11-29",
    "status": "RECRUITING"
   }
  ],

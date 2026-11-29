@@ -1,0 +1,71 @@
+{
+ "winter2025": {
+  "endpoint": {
+   "questions": 80,
+   "yes": 66,
+   "auc": 0.7077922077922078,
+   "macroF1": 0.5826086956521739,
+   "balancedAccuracy": 0.6547619047619048
+  },
+  "superiority": {
+   "questions": 470,
+   "yes": 299,
+   "auc": 0.7108685872987932,
+   "macroF1": 0.6170143415906129,
+   "balancedAccuracy": 0.6677032603806059
+  },
+  "comparative": {
+   "questions": 55,
+   "yes": 8,
+   "auc": 0.8457446808510638,
+   "macroF1": 0.8363095238095238,
+   "balancedAccuracy": 0.8018617021276595
+  }
+ },
+ "summer2025": {
+  "endpoint": {
+   "questions": 146,
+   "yes": 109,
+   "auc": 0.6409620629804116,
+   "macroF1": 0.5930313588850175,
+   "balancedAccuracy": 0.6012893627572526
+  },
+  "superiority": {
+   "questions": 662,
+   "yes": 400,
+   "auc": 0.816412213740458,
+   "macroF1": 0.7371521448888373,
+   "balancedAccuracy": 0.7467461832061069
+  },
+  "comparative": {
+   "questions": 49,
+   "yes": 3,
+   "auc": 0.5217391304347826,
+   "macroF1": 0.4673913043478261,
+   "balancedAccuracy": 0.4673913043478261
+  }
+ },
+ "summer2026": {
+  "endpoint": {
+   "questions": 56,
+   "yes": 42,
+   "auc": 0.9387755102040817,
+   "macroF1": 0.8497316636851521,
+   "balancedAccuracy": 0.8333333333333333
+  },
+  "superiority": {
+   "questions": 247,
+   "yes": 127,
+   "auc": 0.7986876640419948,
+   "macroF1": 0.7107921852000535,
+   "balancedAccuracy": 0.7131561679790026
+  },
+  "comparative": {
+   "questions": 40,
+   "yes": 1,
+   "auc": 0.5384615384615384,
+   "macroF1": 0.4936708860759494,
+   "balancedAccuracy": 0.5
+  }
+ }
+}

@@ -23,3 +23,5 @@ data/batches/*/raw.jsonl
 data/batches/*/*_batch.json
 # Sealed batches that are not public yet.
 data/held/
+# The outside benchmark question files are not ours; src/ctopen.mjs says where to get them.
+data/ctopen/

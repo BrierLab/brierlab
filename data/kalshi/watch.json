@@ -1,0 +1,44 @@
+{
+ "checkedAt": "2026-11-29T15:02:18.653Z",
+ "series": 47,
+ "markets": 68,
+ "open": 51,
+ "namingATrial": [
+  {
+   "ticker": "KXKYMR621EASI-BROADEN2W16-31DEC26-T40P0",
+   "status": "finalized",
+   "trials": [
+    "NCT07217015"
+   ]
+  },
+  {
+   "ticker": "KXKYMR621EASI-BROADEN2W16-31DEC26-T35P0",
+   "status": "finalized",
+   "trials": [
+    "NCT07217015"
+   ]
+  },
+  {
+   "ticker": "KXKYMR621EASI-BROADEN2W16-31DEC26-T30P0",
+   "status": "finalized",
+   "trials": [
+    "NCT07217015"
+   ]
+  },
+  {
+   "ticker": "KXKYMR621EASI-BROADEN2W16-31DEC26-T25P0",
+   "status": "finalized",
+   "trials": [
+    "NCT07217015"
+   ]
+  },
+  {
+   "ticker": "KXKYMR621EASI-BROADEN2W16-31DEC26-T20P0",
+   "status": "finalized",
+   "trials": [
+    "NCT07217015"
+   ]
+  }
+ ],
+ "matched": []
+}
