@@ -5,6 +5,8 @@
 //   node src/train.mjs precedents   for each live trial, the past trials the saved model treats most like it
 //   node src/train.mjs predict <raw.jsonl> <out.jsonl>   forecast a new batch of open trials with the saved
 //                             model, without retraining it or touching the first record's files
+//   node src/train.mjs compare   the same walk-forward and held-out tests with and without the programme
+//                             inputs (src/prior.mjs), trial for trial, with a resampled margin of error
 //   node src/train.mjs features   write the live trials' inputs, so the site can rerun the model in the browser
 // Training data: data/history_raw.jsonl (src/history.mjs). Every trial is
 // described only by what was public before it read out.
@@ -13,10 +15,11 @@ import { createInterface } from "node:readline";
 import { ruleLabel } from "./features.mjs";
 import { fit, importance, predict, rng } from "./gbm.mjs";
 import { AFTER_THE_FACT, TrackRecord, designFeatures, keys, readText, staticFeatures, textKeys, time } from "./mlfeatures.mjs";
+import { loadProgrammes, programmeQuery } from "./prior.mjs";
 
 const mode = process.argv[2];
-if (!["eval", "fit", "features", "precedents", "predict"].includes(mode)) {
-  console.error("usage: node src/train.mjs eval|fit|features|precedents|predict <raw.jsonl> <out.jsonl>");
+if (!["eval", "fit", "features", "precedents", "predict", "compare"].includes(mode)) {
+  console.error("usage: node src/train.mjs eval|fit|features|precedents|compare|predict <raw.jsonl> <out.jsonl>");
   process.exit(1);
 }
 const DAY = 86_400_000;
@@ -48,6 +51,7 @@ function row(p, label, source, mesh) {
     stat: { ...staticFeatures(p), ...designFeatures(p) },
     keys: keys(p, mesh),
     text: textKeys(p),
+    prog: programmeQuery(p, mesh),
   };
 }
 
@@ -342,6 +346,100 @@ if (mode === "eval") {
     JSON.stringify({ ranAt: new Date().toISOString(), version: VERSION, trainedOn: pool.length, features: names.length, chosen, walkAll: { n: tested, skill: meanSkill, auc: meanAuc, brier: pooled, logistic: meanLogistic }, walk: walk.map((f) => ({ from: f.from, train: f.train, test: f.test, logistic: f.logistic, boosted: f.settings[ranked[0][0]] })), heldOut, curve, importance: imp }, null, 1),
   );
   console.log("\nwrote data/model/eval.json");
+}
+
+// Does knowing the drug's programme help? Same trials, same settings, with and
+// without the programme inputs. Each forecast is the mean of three seeds, and
+// the margin of error comes from resampling the tested trials.
+if (mode === "compare") {
+  const { chosen } = JSON.parse(readFileSync("data/model/eval.json", "utf8"));
+  const now = Date.now();
+  addTrackRecords([...history, ...held], history, now);
+  const programmes = await loadProgrammes();
+  for (const r of [...history, ...held]) Object.assign(r.x, programmes.read(r.prog, r.known ?? now));
+  const all = Object.keys(history[0].x).filter((n) => !AFTER_THE_FACT.includes(n));
+  const added = (n) => /^(pg|ds|ep|sp)_/.test(n);
+  // An optional comma-separated list keeps only those programme inputs.
+  const only = process.argv[3]?.split(",");
+  const sets = { without: all.filter((n) => !added(n)), with: all.filter((n) => !added(n) || !only || only.includes(n)) };
+  const pool = history.filter(usable);
+  console.log(`programmes: ${programmes.trials} drug trials under ${programmes.drugs} drug names; ${sets.without.length} inputs without, ${sets.with.length} with\n`);
+  const SEEDS = [7, 19, 31];
+  const forecast = (tr, te) => {
+    const sum = te.map(() => 0);
+    for (const seed of SEEDS) {
+      const m = train(tr, { ...chosen, seed });
+      te.forEach((r, i) => (sum[i] += predict(m, vec(r)) / SEEDS.length));
+    }
+    return sum;
+  };
+  function margin(rows, a, z) {
+    const diff = rows.map((r, i) => (a[i] - r.label) ** 2 - (z[i] - r.label) ** 2);
+    const rand = rng(5);
+    const means = [];
+    for (let k = 0; k < 2000; k++) {
+      let s = 0;
+      for (let i = 0; i < diff.length; i++) s += diff[Math.floor(rand() * diff.length)];
+      means.push(s / diff.length);
+    }
+    means.sort((x, y) => x - y);
+    return { gain: diff.reduce((s, v) => s + v, 0) / diff.length, low: means[50], high: means[1949], better: means.filter((v) => v > 0).length / means.length };
+  }
+  const report = (title, rows, p) => {
+    console.log(title);
+    const slices = {
+      "all": () => true,
+      "Phase 3": (r) => r.phase3,
+      "Phase 2": (r) => !r.phase3,
+      "drug seen in an earlier trial": (r) => r.x.pg_n > 0,
+      "drug not seen before": (r) => r.x.pg_n === 0,
+      "earlier phase done, same drug and disease": (r) => r.x.ep_n > 0,
+    };
+    const out = {};
+    for (const [name, keep] of Object.entries(slices)) {
+      const idx = rows.map((_, i) => i).filter((i) => keep(rows[i]));
+      if (idx.length < 30) continue;
+      const sub = idx.map((i) => rows[i]);
+      const a = score(sub, idx.map((i) => p.without[i]));
+      const z = score(sub, idx.map((i) => p.with[i]));
+      const m = margin(sub, idx.map((i) => p.without[i]), idx.map((i) => p.with[i]));
+      console.log(`  ${name.padEnd(42)} n=${String(sub.length).padEnd(5)} skill ${(a.skill * 100).toFixed(1).padStart(5)}% -> ${(z.skill * 100).toFixed(1).padStart(5)}%   AUC ${a.auc.toFixed(3)} -> ${z.auc.toFixed(3)}   Brier gain ${m.gain.toFixed(4)} (95% ${m.low.toFixed(4)} to ${m.high.toFixed(4)}, better in ${(m.better * 100).toFixed(0)}% of resamples)`);
+      out[name] = { n: sub.length, without: a, with: z, brierGain: m };
+    }
+    return out;
+  };
+  const rowsAll = [];
+  const p = { without: [], with: [] };
+  for (const [a, z] of [["2022-07-15", "2023-07-15"], ["2023-07-15", "2024-07-15"], ["2024-07-15", "2025-07-15"], ["2025-07-15", "2026-07-15"]]) {
+    const tr = pool.filter((r) => r.posted < time(a));
+    const te = pool.filter((r) => r.posted >= time(a) && r.posted < time(z));
+    rowsAll.push(...te);
+    const line = [];
+    for (const [name, list] of Object.entries(sets)) {
+      names = list;
+      const f = forecast(tr, te);
+      p[name].push(...f);
+      line.push(`${name} ${(score(te, f).skill * 100).toFixed(1)}%`);
+    }
+    console.log(`  from ${a}: test ${te.length}  ${line.join("  ")}`);
+  }
+  const walk = report("\nwalk-forward, four years together:", rowsAll, p);
+  const test = held.filter(usable);
+  const ph = {};
+  for (const [name, list] of Object.entries(sets)) {
+    names = list;
+    ph[name] = forecast(pool, test);
+  }
+  const heldOut = report("\nheld-out trials (results posted 2026-07-15 or later):", test, ph);
+  names = sets.with;
+  const imp = importance(train(pool, chosen), names);
+  console.log("\nwhere the programme inputs rank among all inputs:");
+  imp.forEach((f, i) => added(f.name) && i < 40 && console.log(`  ${String(i + 1).padStart(3)}. ${f.name.padEnd(20)} ${(f.share * 100).toFixed(1)}%`));
+  console.log(`  programme inputs together: ${(imp.filter((f) => added(f.name)).reduce((s, f) => s + f.share, 0) * 100).toFixed(1)}% of what the model leans on`);
+  if (only) process.exit(0);
+  writeFileSync("data/model/compare-programme.json", JSON.stringify({ ranAt: new Date().toISOString(), chosen, seeds: SEEDS, programmeTrials: programmes.trials, inputs: { without: sets.without.length, with: sets.with.length }, walk, heldOut }, null, 1));
+  console.log("\nwrote data/model/compare-programme.json");
+  process.exit(0);
 }
 
 if (mode === "predict") {
