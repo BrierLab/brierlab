@@ -1,7 +1,12 @@
 {
- "checkedAt": "2026-11-29T15:02:08.191Z",
+ "checkedAt": "2026-11-30T14:37:21.188Z",
  "trials": 505,
  "pastFinish": [
+  {
+   "nct": "NCT04704921",
+   "finish": "2026-10-26",
+   "status": "ACTIVE_NOT_RECRUITING"
+  },
   {
    "nct": "NCT06685757",
    "finish": "2026-11-04",
@@ -71,20 +76,90 @@
    "nct": "NCT06641466",
    "finish": "2026-11-29",
    "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT07656727",
+   "finish": "2026-11-30",
+   "status": "ACTIVE_NOT_RECRUITING"
+  },
+  {
+   "nct": "NCT07365904",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT07226258",
+   "finish": "2026-11-30",
+   "status": "ACTIVE_NOT_RECRUITING"
+  },
+  {
+   "nct": "NCT06954961",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT07122687",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT07672561",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT05890729",
+   "finish": "2026-11-30",
+   "status": "ACTIVE_NOT_RECRUITING"
+  },
+  {
+   "nct": "NCT06968585",
+   "finish": "2026-11-30",
+   "status": "ACTIVE_NOT_RECRUITING"
+  },
+  {
+   "nct": "NCT06812078",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT06129175",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT06952699",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
+  },
+  {
+   "nct": "NCT05682443",
+   "finish": "2026-11-30",
+   "status": "ACTIVE_NOT_RECRUITING"
+  },
+  {
+   "nct": "NCT05462587",
+   "finish": "2026-11-30",
+   "status": "RECRUITING"
   }
  ],
  "resultsPosted": [],
  "stopped": [],
  "moved": [
   {
-   "nct": "NCT06958536",
-   "from": "2026-12-17",
-   "to": "2028-01-17"
-  },
-  {
    "nct": "NCT07478744",
    "from": "2027-01",
    "to": "2027-04-30"
+  },
+  {
+   "nct": "NCT06991556",
+   "from": "2026-12-03",
+   "to": "2027-12-30"
+  },
+  {
+   "nct": "NCT06958536",
+   "from": "2026-12-17",
+   "to": "2028-01-17"
   },
   {
    "nct": "NCT06685757",
@@ -107,11 +182,6 @@
    "to": "2027-06-30"
   },
   {
-   "nct": "NCT07446439",
-   "from": "2026-12-01",
-   "to": "2026-09-15"
-  },
-  {
    "nct": "NCT07221578",
    "from": "2026-12",
    "to": "2026-08-17"
@@ -127,9 +197,19 @@
    "to": "2027-11-19"
   },
   {
+   "nct": "NCT07446439",
+   "from": "2026-12-01",
+   "to": "2026-09-15"
+  },
+  {
    "nct": "NCT07199569",
    "from": "2026-11-30",
    "to": "2026-11-12"
+  },
+  {
+   "nct": "NCT04704921",
+   "from": "2026-12",
+   "to": "2026-10-26"
   }
  ]
 }

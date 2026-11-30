@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brier Lab roadmap</title>
+<meta name="description" content="Where Brier Lab is today, what it builds next, and the test each step has to pass before it counts.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://brierlab.com/roadmap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brier Lab">
+<meta property="og:url" content="https://brierlab.com/roadmap">
+<meta property="og:title" content="Brier Lab roadmap">
+<meta property="og:description" content="From one sealed record of drug trial forecasts to an open onchain research lab, step by step.">
+<meta property="og:image" content="https://brierlab.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ECEEEA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Doto:wght@700;900&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Tokens, header and buttons match index.html. */
+:root {
+  --bench: #ECEEEA; --panel: #FFFFFF; --ink: #0B1210; --rule: #CDD3CC; --mute: #5B6760;
+  --fluo: #B4F02A; --rhod: #FF3D7F;
+  --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", monospace;
+  --dots: "Doto", "Martian Mono", monospace;
+  --pad: clamp(16px, 2.6vw, 44px);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink); background-color: var(--bench);
+  background-image:
+    linear-gradient(rgba(11, 18, 16, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 18, 16, 0.055) 1px, transparent 1px),
+    linear-gradient(rgba(11, 18, 16, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 18, 16, 0.028) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wrap { padding: 0 var(--pad); }
+header { position: sticky; top: 0; z-index: 20; background: rgba(236, 238, 234, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--ink); }
+header .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand, nav a, .btn { white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 23px/1 var(--sans); letter-spacing: -0.03em; }
+.brand svg { width: 28px; height: 28px; }
+nav { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+nav a:not(.btn) { text-decoration: none; font: 400 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+nav a:not(.btn):hover, nav a[aria-current] { color: var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 20px;
+  border: 1px solid var(--ink); border-radius: 8px; background: var(--panel); color: var(--ink);
+  font: 600 15px/1 var(--sans); text-decoration: none; cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink); transition: transform .12s, box-shadow .12s, background .12s;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
+.btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+.btn.solid { background: var(--fluo); }
+.btn.small { height: 34px; padding: 0 14px; font-size: 13.5px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--sans); font-weight: 600; margin: 0; letter-spacing: -0.04em; }
+h1 em, h2 em { font-style: normal; background: linear-gradient(transparent 12%, var(--fluo) 12% 90%, transparent 90%); padding: 0 0.12em; margin: 0 -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+.lead { padding: clamp(56px, 8vw, 112px) 0 clamp(40px, 5vw, 72px); }
+.lead h1 { font-size: clamp(44px, 7vw, 108px); line-height: 0.94; max-width: 12em; }
+.lead p { margin: 28px 0 0; font-size: clamp(18px, 1.5vw, 21px); color: var(--mute); max-width: 36em; }
+.lead p b { color: var(--ink); font-weight: 600; }
+
+/* Where the lab stands, read off the public record. */
+.now { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ink); background: var(--panel); }
+.now div { padding: 22px 24px 24px; border-right: 1px solid var(--rule); }
+.now div:last-child { border-right: 0; }
+.now .fig { font: 900 clamp(34px, 3.6vw, 54px)/1 var(--dots); letter-spacing: 0.02em; }
+.now p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--mute); }
+.now a { color: var(--ink); }
+
+.key { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 34px 0 0; font-size: 14.5px; color: var(--mute); }
+.chip { display: inline-block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.04em; padding: 6px 8px; border: 1px solid var(--ink); border-radius: 4px; white-space: nowrap; color: var(--ink); }
+.chip.live { background: var(--fluo); }
+.chip.wait { background: var(--panel); }
+.chip.none { border-style: dashed; border-color: var(--mute); color: var(--mute); }
+
+.phase { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); padding: clamp(48px, 6vw, 88px) 0; border-top: 1px solid var(--ink); margin-top: clamp(48px, 6vw, 88px); }
+.phase + .phase { margin-top: 0; }
+.phase .no { font: 900 clamp(54px, 6vw, 92px)/0.9 var(--dots); }
+.phase .when { margin: 14px 0 18px; font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+.phase h2 { font-size: clamp(28px, 2.8vw, 42px); line-height: 1.02; }
+.phase .goal { margin: 16px 0 0; color: var(--mute); max-width: 24em; }
+.items { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--ink); }
+.items li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: start; padding: 20px 24px; border-bottom: 1px solid var(--rule); }
+.items li:last-child { border-bottom: 0; }
+.items h3 { font-size: 19px; letter-spacing: -0.02em; line-height: 1.25; }
+.items p { grid-column: 1; margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--mute); max-width: 44em; }
+.items .chip { grid-column: 2; grid-row: 1; margin-top: 2px; }
+.items .tok { grid-column: 1; font: 400 11px/1.4 var(--mono); color: var(--ink); }
+.items .tok::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rhod); margin-right: 8px; }
+
+.rules { border-top: 1px solid var(--ink); padding: clamp(48px, 6vw, 88px) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 72px); }
+.rules h2 { font-size: clamp(28px, 2.8vw, 42px); line-height: 1.02; margin-bottom: 20px; }
+.rules ul { margin: 0; padding: 0; list-style: none; }
+.rules li { padding: 14px 0; border-top: 1px solid var(--rule); font-size: 16px; color: var(--mute); }
+.rules li b { color: var(--ink); font-weight: 600; }
+.stamp { margin: 0; padding: 0 0 clamp(48px, 6vw, 88px); font: 400 11px/1.6 var(--mono); color: var(--mute); }
+
+.closing { text-align: center; padding: clamp(80px, 11vw, 150px) 0; background: var(--ink); color: #fff; }
+.closing h2 { font-size: clamp(44px, 7vw, 104px); line-height: 0.96; max-width: 11em; margin: 0 auto 34px; }
+.closing h2 em { color: var(--ink); }
+.closing .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.closing .btn { border-color: #fff; box-shadow: 0 2px 0 #fff; }
+.closing .btn:not(.solid) { background: var(--ink); color: #fff; }
+
+@media (max-width: 980px) {
+  nav a:not(.btn):not([aria-current]) { display: none; }
+  .now { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .now div:nth-child(2) { border-right: 0; }
+  .now div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .phase, .rules { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .now { grid-template-columns: 1fr; }
+  .now div { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .now div:last-child { border-bottom: 0; }
+  .items li { grid-template-columns: 1fr; padding: 18px 16px; }
+  .items .chip { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24">
+      <g fill="#0B1210" opacity=".28">
+        <circle cx="5.5" cy="5.5" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/>
+        <circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/>
+        <circle cx="5.5" cy="18.5" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/><circle cx="18.5" cy="18.5" r="1.8"/>
+      </g>
+      <circle cx="18.5" cy="5.5" r="3.6" fill="#B4F02A" stroke="#0B1210" stroke-width="1.1"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html"><svg><use href="#mark"/></svg>Brier Lab</a>
+    <nav>
+      <a href="how.html">How it works</a>
+      <a href="index.html#record">The record</a>
+      <a href="index.html#lab">Lab notes</a>
+      <a href="roadmap.html" aria-current="page">Roadmap</a>
+      <a href="index.html#verify">Verify</a>
+      <a class="btn solid small" href="index.html#record">See the record</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="lead">
+      <h1>From one sealed record to an <em>open research lab.</em></h1>
+      <p>The aim is a research lab whose every claim is sealed before the answer is known and scored where anyone can check it. <b>That standing has to be earned on the record, so this page says what is live, what is built and waiting, and what is not built.</b></p>
+    </div>
+
+    <div class="now" aria-label="Where the lab stands on 30 November 2026">
+      <div><div class="fig">505</div><p>drug trials with a forecast sealed before the result, each by three forecasters. <a href="index.html#record">The record</a></p></div>
+      <div><div class="fig">0</div><p>forecasts scored so far. No accuracy is claimed until results arrive.</p></div>
+      <div><div class="fig">JAN 2027</div><p>around the end of the month: when the first sealed trials are expected to report and the first scores to appear.</p></div>
+      <div><div class="fig">MAR 2027</div><p>on the 7th, the outside benchmark CT Open publishes its Winter 2027 results. The lab's entry went in on 30 November 2026.</p></div>
+    </div>
+
+    <div class="key">
+      <span><span class="chip live">Live</span>&nbsp; usable on this site today</span>
+      <span><span class="chip wait">Built, waiting</span>&nbsp; finished, needs trial results or a market to exist</span>
+      <span><span class="chip none">Not built</span>&nbsp; planned, nothing to use yet</span>
+    </div>
+
+    <section class="phase">
+      <div>
+        <div class="no">00</div>
+        <div class="when">Today</div>
+        <h2>The foundation</h2>
+        <p class="goal">What a visitor can use and check right now.</p>
+      </div>
+      <ul class="items">
+        <li><h3>Sealed forecasts</h3><span class="chip live">Live</span><p>Every forecast is hashed and the batch fingerprint is timestamped, so no number can be edited after the fact. Anyone can recompute a forecast's hash on the Verify panel.</p></li>
+        <li><h3>Three forecasters on the same trials</h3><span class="chip live">Live</span><p>A language model, a learned model trained on about 9,400 past trials, and a plain statistical baseline. The learned model runs in your browser on the How it works page.</p></li>
+        <li><h3>Evidence reports on request</h3><span class="chip live">Live</span><p>Ask for a sourced report on a sealed trial. Three free reports a day across all visitors.</p><span class="tok" hidden data-tok="Burn {symbol} to commission a report with no daily limit."></span></li>
+        <li><h3>Public ledger of outcomes</h3><span class="chip live">Live</span><p>Each result is recorded with its source. Results that were public before a forecast was sealed are listed and never counted.</p></li>
+        <li><h3>Open code and data</h3><span class="chip live">Live</span><p>The forecasts, the models, the tests and the failed experiments are in the public repository, including a fact sheet with the learned model's limits.</p></li>
+        <li><h3>Scoring</h3><span class="chip wait">Built, waiting</span><p>The scoring code is written and tested. It has nothing to score until sealed trials report.</p></li>
+      </ul>
+    </section>
+
+    <section class="phase">
+      <div>
+        <div class="no">01</div>
+        <div class="when">December 2026 to February 2027</div>
+        <h2>The first scores</h2>
+        <p class="goal">The record gets its first public grades, and new forecasts keep arriving.</p>
+      </div>
+      <ul class="items">
+        <li><h3>First scored forecasts</h3><span class="chip wait">Built, waiting</span><p>As trials report, each result enters the ledger and the score table appears on the home page, for all three forecasters.</p></li>
+        <li><h3>New batches on a steady rhythm</h3><span class="chip wait">Built, waiting</span><p>The tools to forecast and seal a new batch exist. The next step is a batch every one to two weeks, covering the next trials due to finish.</p><span class="tok" hidden data-tok="Hold {symbol} to read each new batch during its first 7 days."></span></li>
+        <li><h3>Forecasts beside market prices</h3><span class="chip wait">Built, waiting</span><p>A watcher checks public prediction markets for any market on a sealed trial. When one exists, its price is shown beside the lab's number and both are scored the same way. No such market has been found yet.</p></li>
+        <li><h3>First outside result</h3><span class="chip wait">Built, waiting</span><p>CT Open scores every entrant on the same trials and counts only results that were not public at its deadline. Its Winter 2027 leaderboard is due 7 March 2027.</p></li>
+        <li><h3>Watchlist alerts</h3><span class="chip none">Not built</span><p>Follow trials and be told when one reports, is stopped, or gets a new forecast.</p><span class="tok" hidden data-tok="Hold {symbol} to use alerts."></span></li>
+      </ul>
+    </section>
+
+    <section class="phase">
+      <div>
+        <div class="no">02</div>
+        <div class="when">March to May 2027</div>
+        <h2>A sharper forecaster</h2>
+        <p class="goal">The lab gets measurably better, and visitors can direct its work.</p>
+      </div>
+      <ul class="items">
+        <li><h3>Forecast updates</h3><span class="chip none">Not built</span><p>Re-forecast a trial shortly before it reports, with fresh evidence. Every revision is sealed and the earlier forecast stays on the record.</p><span class="tok" hidden data-tok="Hold {symbol} to see revisions first."></span></li>
+        <li><h3>Commission any trial</h3><span class="chip none">Not built</span><p>Add a trial that is not in the record yet. It gets a forecast from all three forecasters and an evidence report.</p><span class="tok" hidden data-tok="Burn {symbol} to commission."></span></li>
+        <li><h3>Challenge a forecast</h3><span class="chip none">Not built</span><p>Submit evidence you think the lab missed. The lab re-forecasts with it and publishes whether the number moved and why.</p><span class="tok" hidden data-tok="Burn {symbol} to challenge."></span></li>
+        <li><h3>Deep reports</h3><span class="chip none">Not built</span><p>A longer report on one trial: sister trials, the sponsor's record, the closest past trials and how they ended, and what would change the forecast.</p><span class="tok" hidden data-tok="Burn {symbol} to commission, at a higher price."></span></li>
+        <li><h3>Learned model, next version</h3><span class="chip none">Not built</span><p>Retrained on every result posted since, including the lab's own scored trials, sealed as a new version and tested the same way. One attempt to improve it has already been tested and published as a failure.</p></li>
+        <li><h3>Every CT Open round</h3><span class="chip none">Not built</span><p>Enter each of the benchmark's four rounds a year, so the lab has a standing outside score.</p></li>
+      </ul>
+    </section>
+
+    <section class="phase">
+      <div>
+        <div class="no">03</div>
+        <div class="when">June to November 2027</div>
+        <h2>A record that means something</h2>
+        <p class="goal">Enough scored forecasts to say how good the lab is, in public, with the evidence.</p>
+      </div>
+      <ul class="items">
+        <li><h3>Calibration report</h3><span class="chip none">Not built</span><p>Once about 100 forecasts are scored: how often the 70 percent calls come true, by phase and disease area, beside the baseline and any market price.</p></li>
+        <li><h3>Regulator decisions</h3><span class="chip none">Not built</span><p>Forecast approval decisions as well as trial results, sealed and scored the same way.</p><span class="tok" hidden data-tok="Hold {symbol} to read early, burn to commission."></span></li>
+        <li><h3>Forecaster board</h3><span class="chip none">Not built</span><p>Enter your own probabilities and be scored on the same public table as the lab's models. No stakes and no prizes.</p><span class="tok" hidden data-tok="Hold {symbol} to enter."></span></li>
+        <li><h3>Data access</h3><span class="chip none">Not built</span><p>A key for pulling forecasts, revisions and outcomes in bulk.</p><span class="tok" hidden data-tok="Hold {symbol} for access, with higher limits for larger holdings."></span></li>
+        <li><h3>Coverage vote</h3><span class="chip none">Not built</span><p>A vote, by signed message, on which trials get the lab's free evidence reports each week.</p><span class="tok" hidden data-tok="Hold {symbol} to vote."></span></li>
+      </ul>
+    </section>
+
+    <section class="phase">
+      <div>
+        <div class="no">04</div>
+        <div class="when">2028 onward</div>
+        <h2>The lab opens up</h2>
+        <p class="goal">From one lab's forecasts on one kind of question to a shared record that other researchers publish on.</p>
+      </div>
+      <ul class="items">
+        <li><h3>Seals written on chain</h3><span class="chip none">Not built</span><p>Today each batch fingerprint is timestamped in Bitcoin through OpenTimestamps. The plan is to also write every fingerprint to a public smart contract chain, so any contract or agent can check a forecast without trusting this site.</p></li>
+        <li><h3>New fields, by a fixed rule</h3><span class="chip none">Not built</span><p>A new kind of question is taken on only when three things hold: the question is registered in public before the answer exists, the answer arrives on a known date from a named source, and enough past cases exist to test a forecaster before it is trusted.</p></li>
+        <li><h3>Outside labs on the same record</h3><span class="chip none">Not built</span><p>Other researchers and models seal their own forecasts here and are scored by the same rules, on the same table, next to the lab's own.</p></li>
+        <li><h3>A standing others can check</h3><span class="chip none">Not built</span><p>The target is the largest public record of sealed scientific forecasts, with every score reproducible from open data, and a leading place on outside benchmarks. The lab will say it has reached that only when the record shows it.</p></li>
+      </ul>
+    </section>
+
+    <section class="rules">
+      <div>
+        <h2>Tests each step must pass</h2>
+        <ul>
+          <li><b>A stranger can use it.</b> Nothing moves to Live until it works on this site for someone who has never seen it.</li>
+          <li><b>The seal comes first.</b> Every new kind of forecast is sealed and timestamped before its answer can be known.</li>
+          <li><b>Enough results.</b> Accuracy is reported only once about 100 forecasts are scored. Thirty is too few to say anything.</li>
+          <li><b>Failures are published.</b> A model change that does not beat the old one on the same trials is written up and not shipped.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What the lab will not do</h2>
+        <ul>
+          <li><b>No betting on trial results.</b> Prediction markets already do this. The lab uses their prices as a benchmark and takes no bets.</li>
+          <li><b>No funding of trials or drug programs.</b> The lab forecasts and scores. It does not invest.</li>
+          <li><b>No accuracy claims ahead of the score.</b> The home page says nothing has been scored, and that stays until it stops being true.</li>
+          <li id="no-rewards" hidden><b>No paying holders in the token.</b> Holding opens things early and burning commissions work. Rewards are not a use.</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="stamp">Roadmap as of 30 November 2026. Dates are targets and move with trial results. This page changes only when an item's state changes, and the public repository keeps every earlier version.</p>
+  </div>
+
+  <div class="closing">
+    <div class="wrap">
+      <h2>The record is where it <em>gets proven.</em></h2>
+      <div class="actions">
+        <a class="btn solid" href="index.html#record">See the record</a>
+        <a class="btn" href="how.html">How it works</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// Token lines stay hidden unless the server reports a real token.
+fetch("/api/reports")
+  .then((r) => (r.ok ? r.json() : null))
+  .then((d) => {
+    const symbol = d?.token?.symbol;
+    if (!symbol) return;
+    for (const el of document.querySelectorAll("[data-tok]")) {
+      el.textContent = el.dataset.tok.replace("{symbol}", symbol);
+      el.hidden = false;
+    }
+    document.getElementById("no-rewards").hidden = false;
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
