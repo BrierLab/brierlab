@@ -18,7 +18,7 @@ const isAddress = (s) => typeof s === "string" && /^0x[0-9a-fA-F]{40}$/.test(s);
 // add the chain, and where a visitor can look a transaction up. The public
 // endpoint is only ever handed to wallets; the worker reads through RPC_URL.
 const CHAINS = {
-  4663: { name: "Robinhood Chain", rpc: "https://rpc.mainnet.chain.robinhood.com", explorer: "https://robinhoodchain.blockscout.com", coin: "ETH" },
+  99901: { name: "Elysium", rpc: "https://rpc.elysium.kinetiq.xyz", explorer: "https://elysium.kinetiq.xyz", coin: "HYPE" },
   31337: { name: "Local test chain", rpc: "http://127.0.0.1:8545", explorer: "", coin: "ETH" },
 };
 

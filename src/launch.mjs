@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
-const CHAIN_ID = 4663;
+const CHAIN_ID = 99901; // Elysium
 const SITE = "https://brierlab.com";
 const BURN = "0x000000000000000000000000000000000000dead";
 const args = process.argv.slice(2).filter((a) => a !== "--dry");
