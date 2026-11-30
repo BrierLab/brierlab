@@ -174,6 +174,10 @@ section { padding: clamp(56px, 7vw, 96px) 0; border-top: 1px solid var(--ink); }
 .row .fig { font: 900 clamp(34px, 4vw, 54px)/1 var(--dots); white-space: nowrap; }
 .row .fig small { font: 400 10.5px/1 var(--mono); color: var(--mute); margin-left: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
 .lit { background: var(--fluo); padding: 0 0.1em; }
+.stack { display: grid; gap: 14px; min-width: 0; }
+.row.cap { background: var(--bench); }
+#perp-rows .row:last-child { border-bottom: 0; }
+#perp-rows .row p a { color: inherit; }
 
 .log { list-style: none; margin: 0; padding: 0; }
 .log li { display: grid; grid-template-columns: 96px 132px minmax(0, 1fr); gap: 18px; padding: 18px 22px; border-bottom: 1px solid var(--rule); align-items: baseline; }
@@ -371,6 +375,7 @@ footer p { margin: 0 0 8px; max-width: 60em; }
     <nav>
       <a href="how.html">How it works</a>
       <a href="#record">The record</a>
+      <a href="#traders">For traders</a>
       <a href="#lab">Lab notes</a>
       <a href="roadmap.html">Roadmap</a>
       <a href="#method">Method</a>
@@ -511,6 +516,43 @@ footer p { margin: 0 0 8px; max-width: 60em; }
     </div>
   </section>
 
+  <section id="traders">
+    <div class="wrap split">
+      <div class="sec-head">
+        <h2>The date is public. <em>The odds were not.</em></h2>
+        <p>A trial readout is a rare kind of market event: the date is registered in advance and the answer is yes or no. Perpetual futures let a trader take either side of it. Here is what a sealed forecast adds, and what it does not.</p>
+      </div>
+      <div class="stack">
+        <div class="rows">
+          <div class="row">
+            <div><h3>A catalyst with a calendar</h3><p>Sponsors register when a trial's main result is due. Every trial on the record carries that date, so the readouts ahead can be read like an earnings calendar for drugs.</p></div>
+            <div class="fig"><span id="tr-ahead">0</span><small>still to report</small></div>
+          </div>
+          <div class="row">
+            <div><h3>Long or short, at any hour</h3><p>A perp has no expiry and shorts as easily as it buys, so a view that a trial will miss is as simple to hold as a view that it will hit. Stock perps also trade while the stock market is closed, which is when many results are announced.</p></div>
+            <div class="fig">24/7</div>
+          </div>
+          <div class="row">
+            <div><h3>A number to size with</h3><p>A hunch says yes or no. A probability says how sure, and that is what sets the size of a position. A 55% forecast and a 90% forecast are different trades even when both lean the same way.</p></div>
+            <div class="fig"><span class="lit">Size</span></div>
+          </div>
+          <div class="row">
+            <div><h3>A second opinion on the crowd</h3><p>Funding shows which way leveraged traders are leaning. A sealed forecast is an outside number, fixed before the result, to hold that lean against.</p></div>
+            <div class="fig">Lean</div>
+          </div>
+          <div class="row">
+            <div><h3>What a forecast cannot do</h3><p>It forecasts the endpoint, not the price. Good results can sell off, one trial can barely move a large company, and a gap can liquidate a leveraged position before it is proved right. No forecast here has been scored yet, so none has earned trust. Brier Lab does not trade, and nothing here is advice.</p></div>
+            <div class="fig">Limits</div>
+          </div>
+        </div>
+        <div class="rows" id="perp-list" hidden>
+          <div class="row cap"><div><h3>On the record now, with a stock perp</h3><p>Stock perps listed on Hyperliquid on 30 November 2026 included Eli Lilly (LLY) and Moderna (MRNA), along with a biotech index fund (XBI). Listings change, so check the venue. Most sponsors on the record have no perp.</p></div></div>
+          <div id="perp-rows"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="lab">
     <div class="wrap split">
       <div class="sec-head">
@@ -612,6 +654,7 @@ footer p { margin: 0 0 8px; max-width: 60em; }
       <a class="brand" href="#top" style="font-size:25px"><svg><use href="#mark"/></svg>Brier Lab</a>
       <a href="how.html">How it works</a>
       <a href="#record">The record</a>
+      <a href="#traders">For traders</a>
       <a href="#lab">Lab notes</a>
       <a href="roadmap.html">Roadmap</a>
       <a href="#verify">Verify</a>
@@ -708,6 +751,27 @@ footer p { margin: 0 0 8px; max-width: 60em; }
   $("m-all").textContent = D.trials.length;
   $("m-screened").textContent = n("screened");
   $("m-public").textContent = n("public");
+  // For traders: how many readouts are still ahead, and the sealed trials whose
+  // sponsor's stock was listed as a perp on the date printed in the section.
+  $("tr-ahead").textContent = D.trials.filter((t) => !t.outcome).length.toLocaleString("en-US");
+  const PERPS = [[/^eli lilly/i, "LLY"], [/^moderna/i, "MRNA"]];
+  const withPerp = D.trials
+    .map((t) => [t, PERPS.find(([re]) => re.test(t.sponsor))?.[1]])
+    .filter(([t, ticker]) => ticker && !t.outcome)
+    .sort((a, b) => a[0].due.localeCompare(b[0].due));
+  if (withPerp.length) {
+    $("perp-rows").replaceChildren(
+      ...withPerp.map(([t, ticker]) => {
+        const open = el("a", { href: "#record", textContent: "Open the forecast" });
+        open.addEventListener("click", (e) => (e.preventDefault(), showTrial(t)));
+        return el("div", { className: "row" }, [
+          el("div", {}, [el("h3", { textContent: short(t.title, 90) }), el("p", {}, [`${ticker}, ${t.sponsor.replace(/\.$/, "")}. ${t.phase}, results due ${day(t.due)}. `, open])]),
+          el("div", { className: "fig", textContent: pct(headline(t)) }),
+        ]);
+      }),
+    );
+    $("perp-list").hidden = false;
+  }
   if (D.learned) {
     $("m-learned").textContent = D.learned.trainedOn.toLocaleString("en-US");
     $("m-learned-row").hidden = false;
