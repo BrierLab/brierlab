@@ -6,16 +6,36 @@
 <title>Page not found | Brier Lab</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   html, body { height: 100%; margin: 0; }
-  body { background: #0A0C0B; color: #F1F3EE; font-family: "Geist", system-ui, sans-serif; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+  body { background: #0B0A08; color: #F0E6D6; font-family: "Geist", system-ui, sans-serif; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
   main { max-width: 520px; }
-  .no { font: 500 11px "Martian Mono", monospace; letter-spacing: .06em; color: #8B958F; }
+  .no { font: 500 11px "Geist Mono", monospace; letter-spacing: .06em; color: #999288; }
   h1 { font: 400 clamp(44px, 8vw, 72px)/0.96 "Geist", sans-serif; letter-spacing: -0.04em; margin: 18px 0; }
-  h1 em { font-style: normal; color: #8B958F; }
-  p { color: #8B958F; line-height: 1.6; margin: 0 0 28px; }
-  a { display: inline-block; padding: 14px 22px; border-radius: 3px; border: 1px solid #F1F3EE; color: #0A0C0B; font-weight: 500; text-decoration: none; background: #F1F3EE; }
+  h1 em { font-style: normal; color: #999288; }
+  p { color: #999288; line-height: 1.6; margin: 0 0 28px; }
+  a { display: inline-block; padding: 14px 22px; border-radius: 12px; border: 1px solid #F0E6D6; color: #0B0A08; font-weight: 500; text-decoration: none; background: #F0E6D6; }
+
+/* Warm pass: cream on warm black, heavy tight headlines, pill buttons, soft cards. */
+body { background-image: none; }
+header { border-bottom-color: var(--rule); }
+header .wrap { height: 64px; }
+nav { gap: 26px; }
+nav a:not(.btn) { font: 400 14.5px/1 var(--sans); text-transform: none; letter-spacing: 0; }
+.eyebrow { margin: 0 0 18px; font: 500 12px/1.5 var(--sans); text-transform: uppercase; letter-spacing: 0.2em; color: var(--mute); }
+h1, h2, h3 { font-weight: 600; }
+h1 { font-size: clamp(42px, min(5.2vw, 10.5vh), 92px); line-height: 0.94; letter-spacing: -0.045em; }
+h2 { font-size: clamp(34px, 4.6vw, 76px); line-height: 0.96; letter-spacing: -0.04em; }
+h3 { letter-spacing: -0.03em; }
+h1 em, h2 em { color: #6B665E; }
+.btn { height: 48px; padding: 0 26px; border-radius: 999px; background: var(--panel); border-color: var(--line); }
+.btn:hover { border-color: #57524A; }
+.btn.solid { background: var(--ink); border-color: var(--ink); color: var(--bench); box-shadow: 0 12px 34px -12px rgba(240, 230, 214, 0.38); }
+.btn.solid:hover { background: #D0C7B8; border-color: #D0C7B8; color: var(--bench); }
+.btn.small { height: 40px; padding: 0 18px; border-radius: 999px; }
+.chip { border-radius: 999px; }
+.panel { border-radius: 20px; }
 </style>
 </head>
 <body>

@@ -14,18 +14,18 @@
 <meta property="og:description" content="From one sealed record of drug trial forecasts to an open onchain research lab, step by step.">
 <meta property="og:image" content="https://brierlab.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0A0C0B">
+<meta name="theme-color" content="#0B0A08">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Doto:wght@700;900&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Tokens, header and buttons match index.html. */
 :root {
-  --bench: #0A0C0B; --panel: #0F1211; --ink: #F1F3EE; --rule: #1F2522; --mute: #8B958F;
-  --fluo: #B4F02A; --line: #2B322E; --deep: #060807; --on-fluo: #0B1210; --soft2: #181D1A; --rhod: #FF3D7F;
+  --bench: #0B0A08; --panel: #141310; --ink: #F0E6D6; --rule: #23211E; --mute: #999288;
+  --fluo: #4ADE80; --line: #2E2B27; --deep: #070605; --on-fluo: #0B0A08; --soft2: #1B1916; --rhod: #F87171;
   --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", monospace;
-  --dots: "Doto", "Martian Mono", monospace;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  --dots: "Geist", system-ui, sans-serif;
   --pad: clamp(16px, 2.6vw, 44px);
 }
 * { box-sizing: border-box; }
@@ -42,7 +42,7 @@ body {
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .wrap { padding: 0 var(--pad); }
-header { position: sticky; top: 0; z-index: 20; background: rgba(10, 12, 11, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+header { position: sticky; top: 0; z-index: 20; background: rgba(11, 10, 8, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 header .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
 .brand, nav a, .btn { white-space: nowrap; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 500 20px/1 var(--sans); letter-spacing: -0.03em; }
@@ -52,14 +52,14 @@ nav a:not(.btn) { text-decoration: none; font: 400 10.5px/1 var(--mono); text-tr
 nav a:not(.btn):hover, nav a[aria-current] { color: var(--ink); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 20px;
-  border: 1px solid var(--line); border-radius: 3px; background: transparent; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink);
   font: 500 14.5px/1 var(--sans); text-decoration: none; cursor: pointer;
   transition: background .12s, color .12s;
 }
 .btn:hover { border-color: var(--ink); }
 .btn.solid { background: var(--ink); border-color: var(--ink); color: var(--bench); }
 .btn.solid:hover { background: var(--fluo); border-color: var(--fluo); color: var(--on-fluo); }
-.btn.small { height: 34px; padding: 0 14px; font-size: 13.5px; border-radius: 3px; }
+.btn.small { height: 34px; padding: 0 14px; font-size: 13.5px; border-radius: 12px; }
 h1, h2, h3 { font-family: var(--sans); font-weight: 400; margin: 0; letter-spacing: -0.03em; }
 h1 em, h2 em { font-style: normal; color: var(--mute); padding: 0 0.12em; margin: 0 -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
@@ -72,19 +72,19 @@ h1 em, h2 em { font-style: normal; color: var(--mute); padding: 0 0.12em; margin
 .now { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--panel); }
 .now div { padding: 22px 24px 24px; border-right: 1px solid var(--rule); }
 .now div:last-child { border-right: 0; }
-.now .fig { font: 900 clamp(34px, 3.6vw, 54px)/1 var(--dots); letter-spacing: 0.02em; }
+.now .fig { font: 600 clamp(34px, 3.6vw, 54px)/1 var(--dots); letter-spacing: 0.02em; }
 .now p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--mute); }
 .now a { color: var(--ink); }
 
 .key { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 34px 0 0; font-size: 14.5px; color: var(--mute); }
-.chip { display: inline-block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.04em; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; color: var(--ink); }
+.chip { display: inline-block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.04em; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; white-space: nowrap; color: var(--ink); }
 .chip.live { background: var(--fluo); color: var(--on-fluo); }
 .chip.wait { background: var(--panel); }
 .chip.none { border-style: dashed; border-color: var(--mute); color: var(--mute); }
 
 .phase { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); padding: clamp(48px, 6vw, 88px) 0; border-top: 1px solid var(--line); margin-top: clamp(48px, 6vw, 88px); }
 .phase + .phase { margin-top: 0; }
-.phase .no { font: 900 clamp(54px, 6vw, 92px)/0.9 var(--dots); }
+.phase .no { font: 600 clamp(54px, 6vw, 92px)/0.9 var(--dots); }
 .phase .when { margin: 14px 0 18px; font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
 .phase h2 { font-size: clamp(24px, 2.2vw, 34px); line-height: 1.1; }
 .phase .goal { margin: 16px 0 0; color: var(--mute); max-width: 24em; }
@@ -126,6 +126,37 @@ h1 em, h2 em { font-style: normal; color: var(--mute); padding: 0 0.12em; margin
   .items .chip { grid-column: 1; grid-row: auto; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* Warm pass: cream on warm black, heavy tight headlines, pill buttons, soft cards. */
+body { background-image: none; }
+header { border-bottom-color: var(--rule); }
+header .wrap { height: 64px; }
+nav { gap: 26px; }
+nav a:not(.btn) { font: 400 14.5px/1 var(--sans); text-transform: none; letter-spacing: 0; }
+.eyebrow { margin: 0 0 18px; font: 500 12px/1.5 var(--sans); text-transform: uppercase; letter-spacing: 0.2em; color: var(--mute); }
+h1, h2, h3 { font-weight: 600; }
+h1 { font-size: clamp(42px, min(5.2vw, 10.5vh), 92px); line-height: 0.94; letter-spacing: -0.045em; }
+h2 { font-size: clamp(34px, 4.6vw, 76px); line-height: 0.96; letter-spacing: -0.04em; }
+h3 { letter-spacing: -0.03em; }
+h1 em, h2 em { color: #6B665E; }
+.btn { height: 48px; padding: 0 26px; border-radius: 999px; background: var(--panel); border-color: var(--line); }
+.btn:hover { border-color: #57524A; }
+.btn.solid { background: var(--ink); border-color: var(--ink); color: var(--bench); box-shadow: 0 12px 34px -12px rgba(240, 230, 214, 0.38); }
+.btn.solid:hover { background: #D0C7B8; border-color: #D0C7B8; color: var(--bench); }
+.btn.small { height: 40px; padding: 0 18px; border-radius: 999px; }
+.chip { border-radius: 999px; }
+.panel { border-radius: 20px; }
+.lit { background: none; color: inherit; padding: 0; }
+footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; letter-spacing: 0; }
+.closing h2 { font-size: clamp(46px, 8.6vw, 148px); line-height: 0.9; letter-spacing: -0.05em; }
+.closing { padding-top: clamp(72px, 12vh, 150px); padding-bottom: clamp(72px, 12vh, 150px); }
+@media (max-width: 980px) { .sec, .phase, .rules { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  header .wrap { gap: 10px; }
+  nav { gap: 12px; }
+  nav a:not(.btn) { font-size: 13px; }
+  .btn.small { height: 36px; padding: 0 13px; font-size: 13px; }
+}
 </style>
 </head>
 <body>
@@ -138,7 +169,7 @@ h1 em, h2 em { font-style: normal; color: var(--mute); padding: 0 0.12em; margin
         <circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/>
         <circle cx="5.5" cy="18.5" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/><circle cx="18.5" cy="18.5" r="1.8"/>
       </g>
-      <circle cx="18.5" cy="5.5" r="3.6" fill="#B4F02A"/>
+      <circle cx="18.5" cy="5.5" r="3.6" fill="#4ADE80"/>
     </symbol>
   </defs>
 </svg>
