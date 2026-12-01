@@ -35,6 +35,8 @@ Site: https://brierlab.com
 
 Each script has a usage note at the top.
 
+17. `src/bench.mjs` is the open bench (https://brierlab.com/bench): anyone can seal their own forecasts on the open trials through `POST /api/bench/submit`. The worker hashes a submission with the same tree as `src/seal.mjs`, sends the fingerprint to OpenTimestamps, and scores each entry by rule 4 of `src/outcomes.mjs` (the latest forecast sealed a full day before the result). An entry is a name and a key shown once; no email or account. An entry is ranked after 10 scored forecasts. `node src/bench-admin.mjs list` and `remove <entry>` are the lab's tools for taking down an abusive or misleading name. With a token set, holders may seal daily and read sealed files and the field's spread a week before everyone else; with none, those gates do not exist.
+
 ## Checking the seal
 
 Download the sealed file from the site's Verify section and run the two short scripts shown there. One rehashes a single forecast, the other rebuilds the root. The root of the first record was submitted to OpenTimestamps on 24 November 2026; the proof is `data/sealed/live-2026-11-22.root.ots`.

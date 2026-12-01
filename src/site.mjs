@@ -332,6 +332,25 @@ mkdirSync("site/sealed", { recursive: true });
   const atSeal = new Map([...statusAtSeal, ...rows("data/live_raw.jsonl").map((s) => [s.protocolSection.identificationModule.nctId, s.protocolSection.statusModule?.overallStatus ?? null])]);
   writeFileSync("site/watchlist.json", JSON.stringify(trials.map((t) => ({ nct: t.nct, status: atSeal.get(t.nct) ?? null, state: t.state, inLedger: !!t.outcome }))));
 }
+// What the open bench (src/bench.mjs) needs: which trials can still be
+// forecast, and each known result with the lab's own scored forecast, so an
+// outside entry is scored by the same rules on the same trials.
+{
+  const openTrials = trials.filter((t) => !t.outcome && t.state !== "public");
+  writeFileSync(
+    "site/bench.json",
+    JSON.stringify({
+      asOf: new Date().toISOString(),
+      open: openTrials.map((t) => t.nct),
+      resolved: live.resolved
+        .filter((r) => r.counted)
+        .map((r) => ({ nct: r.nct, y: r.outcome === "met" ? 1 : 0, reportedOn: r.reportedOn, lab: r.forecasts.headline.p })),
+      lab: Object.keys(FORECASTERS).map((who) => ({ name: FORECASTERS[who], n: live.table[who]?.n ?? 0, brier: live.table[who]?.brier ?? null, right: live.table[who]?.right ?? 0 })),
+    }),
+  );
+  const cell = (x) => `"${String(x ?? "").replaceAll('"', '""')}"`;
+  writeFileSync("site/bench-trials.csv", ["nct,phase,results_due,sponsor,title", ...openTrials.map((t) => [t.nct, t.phase, t.due, cell(t.sponsor), cell(t.title)].join(","))].join("\n") + "\n");
+}
 copyFileSync(`data/sealed/${sealName}.json`, `site/sealed/${sealName}.json`);
 for (const b of more) for (const tag of ["", "-ml", "-baseline"]) for (const ext of [".json", ".root", ".root.ots"]) if (existsSync(`data/sealed/${b.name}${tag}${ext}`)) copyFileSync(`data/sealed/${b.name}${tag}${ext}`, `site/sealed/${b.name}${tag}${ext}`);
 // A held batch's fingerprint and timestamp proof are public; its forecasts are not.

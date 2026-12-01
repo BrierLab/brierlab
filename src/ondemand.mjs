@@ -52,7 +52,7 @@ async function ask(env, body) {
 // the calendar and can be upgraded to a Bitcoin proof by any OpenTimestamps
 // tool once the calendar's next Bitcoin transaction confirms.
 const OTS_HEADER = [0x00, ...enc.encode("OpenTimestamps"), 0x00, 0x00, ...enc.encode("Proof"), 0x00, 0xbf, 0x89, 0xe2, 0xe8, 0x84, 0xe8, 0x92, 0x94, 0x01, 0x08];
-async function stamp(digest) {
+export async function stamp(digest) {
   for (const calendar of CALENDARS) {
     try {
       const res = await fetch(`${calendar}/digest`, {

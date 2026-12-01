@@ -49,3 +49,150 @@ test("wallet sign-in accepts the wallet's own signature and nothing else", async
   const late = new Date(Date.now() - 1000).toISOString();
   await assert.rejects(signIn(env, { address, expires: late, signature: sign(key, signInText(address, late)) }), /expired/);
 });
+
+// The open bench (src/bench.mjs).
+import { readFileSync } from "node:fs";
+import { HOLD_DAYS, board, checkSubmission, entryFile, field, fieldOf, scoreEntry, sealForecasts, submit } from "../src/bench.mjs";
+
+test("the bench seals with the same tree as the lab's own record", async () => {
+  const lab = JSON.parse(readFileSync("data/sealed/live-2026-11-22.json", "utf8"));
+  const again = await sealForecasts(lab.forecasts.map(({ leaf, ...f }) => f));
+  assert.equal(again.root, lab.root);
+  assert.equal(again.forecasts[0].leaf, lab.forecasts[0].leaf);
+});
+
+const openNcts = Array.from({ length: 12 }, (_, i) => `NCT000000${String(i).padStart(2, "0")}`);
+const picks = (n = 12, p = 0.4) => openNcts.slice(0, n).map((nct) => ({ nct, probability: p }));
+
+test("a submission is refused in plain words when its shape is wrong", () => {
+  const open = new Set(openNcts);
+  const ok = checkSubmission({ name: "North  Lab", model: "boosted trees v2", forecasts: picks() }, open);
+  assert.equal(ok.slug, "north-lab");
+  assert.equal(ok.forecasts.length, 12);
+  const bad = (change, why) => assert.throws(() => checkSubmission({ name: "North Lab", model: "trees", forecasts: picks(), ...change }, open), why);
+  bad({ name: "x" }, /3 to 40 characters/);
+  bad({ name: "<script>" }, /3 to 40 characters/);
+  bad({ name: "Brier Lab" }, /reserved/);
+  bad({ model: "see http://x.y?<>" }, /Describe the method/);
+  bad({ forecasts: picks(9) }, /at least 10/);
+  bad({ forecasts: [...picks(11), { nct: "NCT00000000", probability: 0.2 }] }, /appears twice/);
+  bad({ forecasts: [...picks(11), { nct: "NCT99999999", probability: 0.2 }] }, /not open on the record/);
+  bad({ forecasts: [...picks(11), { nct: "NCT00000011", probability: 1.2 }] }, /from 0 to 1/);
+});
+
+test("an entry is scored on its latest forecast sealed a full day before the result", () => {
+  const resolved = [
+    { nct: "A", y: 1, reportedOn: "2026-12-10", lab: 0.6 },
+    { nct: "B", y: 0, reportedOn: "2026-12-10", lab: 0.5 },
+    { nct: "C", y: 1, reportedOn: "2026-12-01", lab: 0.5 },
+  ];
+  const book = [
+    { at: "2026-12-02T00:00:00.000Z", p: { A: 0.2, B: 0.2, C: 0.9 } },
+    { at: "2026-12-08T00:00:00.000Z", p: { A: 0.8 } },
+    { at: "2026-12-09T12:00:00.000Z", p: { A: 0.99, B: 0.01 } }, // too late: under a day before
+  ];
+  const s = scoreEntry(book, resolved);
+  assert.equal(s.n, 2); // C was reported before any seal
+  assert.ok(Math.abs(s.brier - (0.2 ** 2 + 0.2 ** 2) / 2) < 1e-12);
+  assert.ok(Math.abs(s.lab - (0.4 ** 2 + 0.5 ** 2) / 2) < 1e-12);
+  assert.equal(s.right, 2);
+});
+
+test("the field shows a trial only with three views, and only seals old enough to read", () => {
+  const at = (d) => new Date(Date.UTC(2026, 11, d)).toISOString();
+  const books = [[{ at: at(1), p: { A: 0.2, B: 0.5 } }], [{ at: at(1), p: { A: 0.4 } }], [{ at: at(1), p: { A: 0.9 } }, { at: at(9), p: { A: 0.1 } }]];
+  const open = new Set(["A", "B"]);
+  assert.deepEqual(fieldOf(books, open, Date.UTC(2026, 11, 5)), [{ nct: "A", entries: 3, median: 0.4, low: 0.2, high: 0.9 }]);
+  assert.equal(fieldOf(books, open, Date.UTC(2026, 11, 10))[0].low, 0.1);
+});
+
+// A stand-in for the worker's store and files, in memory.
+function fakeEnv(extra = {}) {
+  const kv = new Map();
+  const bench = { asOf: "now", open: openNcts, resolved: [], lab: [] };
+  return {
+    kv,
+    SESSION_SECRET: "test-secret",
+    ASSETS: { fetch: async (u) => (new URL(u).pathname === "/bench.json" ? Response.json(bench) : new Response("", { status: 404 })) },
+    REPORTS: {
+      get: async (k, type) => (kv.has(k) ? (type === "json" ? JSON.parse(kv.get(k)) : kv.get(k)) : null),
+      put: async (k, v) => void kv.set(k, v),
+      delete: async (k) => void kv.delete(k),
+      list: async ({ prefix }) => ({ keys: [...kv.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
+    },
+    ...extra,
+  };
+}
+const post = (body, headers = {}) => new Request("https://brierlab.com/api/bench/submit", { method: "POST", headers, body: JSON.stringify(body) });
+const getUrl = (path, headers = {}) => new Request(`https://brierlab.com${path}`, { headers });
+
+test("an outside entry is sealed, keyed, listed and readable", async (t) => {
+  // The timestamp calendar is the only outside call; answer it here.
+  t.mock.method(globalThis, "fetch", async () => new Response(new Uint8Array(64)));
+  const env = fakeEnv();
+  const first = await (await submit(post({ name: "North Lab", model: "trees v2", forecasts: picks() }), env)).json();
+  assert.equal(first.count, 12);
+  assert.equal(first.stamped, true);
+  assert.match(first.key, /^[0-9a-f]{48}$/);
+  assert.ok(![...env.kv.values()].some((v) => v.includes(first.key)), "the key itself is never stored");
+  await assert.rejects(submit(post({ name: "North Lab", model: "trees v2", forecasts: picks() }), env), /name is taken/);
+  await assert.rejects(submit(post({ name: "north lab", model: "trees v2", key: first.key, forecasts: picks() }), env), /can seal again after/);
+
+  const b = await (await board(getUrl("/api/bench"), env)).json();
+  assert.equal(b.entries.length, 1);
+  assert.equal(b.entries[0].name, "North Lab");
+  assert.equal(b.entries[0].ranked, false);
+  assert.equal(b.token, null);
+  assert.ok(!JSON.stringify(b).includes("keyHash"));
+
+  const file = await (await entryFile(getUrl(first.file), env, "north-lab", 1, "json")).json();
+  assert.equal(file.root, first.root);
+  assert.equal((await sealForecasts(file.forecasts.map(({ leaf, ...f }) => f))).root, first.root);
+  assert.equal((await entryFile(getUrl(first.proof), env, "north-lab", 1, "ots")).status, 200);
+  assert.equal(await entryFile(getUrl(first.file), env, "north-lab", 2, "json"), null);
+});
+
+test("with a token, holders read a fresh seal at once and re-seal daily; others wait", async (t) => {
+  const TOKEN = "0x" + "ab".repeat(20);
+  let balance = 0n;
+  t.mock.method(globalThis, "fetch", async (url) =>
+    String(url) === "http://rpc.test" ? Response.json({ result: "0x" + balance.toString(16).padStart(64, "0") }) : new Response(new Uint8Array(64)),
+  );
+  const env = fakeEnv({ TOKEN_ADDRESS: TOKEN, TOKEN_CHAIN_ID: "99901", RPC_URL: "http://rpc.test", REPORT_PRICE: "10", HOLD_MIN: "1000" });
+  env.kv.set(`token:${TOKEN}`, JSON.stringify({ decimals: 0, symbol: "TKN" }));
+  const key = crypto.getRandomValues(new Uint8Array(32));
+  const address = "0x" + hex(keccak_256(secp256k1.getPublicKey(key, false).slice(1)).slice(12));
+  const expires = new Date(Date.now() + 3_600_000).toISOString();
+  const body = Buffer.from(signInText(address, expires));
+  const sig = secp256k1.sign(keccak_256(Buffer.concat([Buffer.from(`\x19Ethereum Signed Message:\n${body.length}`), body])), key, { prehash: false, format: "recovered" });
+  const { pass } = await signIn(env, { address, expires, signature: "0x" + hex(sig.slice(1)) + (27 + sig[0]).toString(16) });
+  const auth = { authorization: `Bearer ${pass}` };
+
+  const first = await (await submit(post({ name: "North Lab", model: "trees v2", forecasts: picks() }, auth), env)).json();
+  // Not a holder: the file is closed for a week, and the fingerprint is not.
+  await assert.rejects(entryFile(getUrl(first.file), env, "north-lab", 1, "json"), /opens to everyone on/);
+  await assert.rejects(entryFile(getUrl(first.file, auth), env, "north-lab", 1, "json"), /holding 1000 TKN/);
+  assert.equal((await entryFile(getUrl(first.proof), env, "north-lab", 1, "ots")).status, 200);
+  assert.equal((await (await field(getUrl("/api/bench/field", auth), env)).json()).live, false);
+
+  balance = 1000n;
+  assert.equal((await entryFile(getUrl(first.file, auth), env, "north-lab", 1, "json")).status, 200);
+  assert.equal((await (await field(getUrl("/api/bench/field", auth), env)).json()).live, true);
+
+  // Two days on: a holder may seal again, a non-holder may not.
+  const entry = JSON.parse(env.kv.get("bench:e:north-lab"));
+  entry.seals[0].at = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  env.kv.set("bench:e:north-lab", JSON.stringify(entry));
+  balance = 0n;
+  await assert.rejects(submit(post({ name: "North Lab", model: "trees v2", key: first.key, forecasts: picks() }, auth), env), /holding 1000 TKN can seal daily/);
+  balance = 1000n;
+  const second = await (await submit(post({ name: "North Lab", model: "trees v2", key: first.key, forecasts: picks(12, 0.7) }, auth), env)).json();
+  assert.equal(second.seal, 2);
+  const b = await (await board(getUrl("/api/bench"), env)).json();
+  assert.equal(b.entries[0].holder, true);
+  assert.equal(b.holdDays, HOLD_DAYS);
+  // A week on, the first file is open to anyone.
+  entry.seals[0].at = new Date(Date.now() - 8 * 86_400_000).toISOString();
+  env.kv.set("bench:e:north-lab", JSON.stringify({ ...JSON.parse(env.kv.get("bench:e:north-lab")), seals: [entry.seals[0], JSON.parse(env.kv.get("bench:e:north-lab")).seals[1]] }));
+  assert.equal((await entryFile(getUrl(first.file), env, "north-lab", 1, "json")).status, 200);
+});

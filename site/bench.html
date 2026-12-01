@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brier Lab open bench</title>
+<meta name="description" content="Seal your own forecasts on the same drug trials as Brier Lab and be scored by the same rules on one public board.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://brierlab.com/bench">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brier Lab">
+<meta property="og:url" content="https://brierlab.com/bench">
+<meta property="og:title" content="Brier Lab open bench">
+<meta property="og:description" content="Bring your own forecasts. Same seal, same score, one public board.">
+<meta property="og:image" content="https://brierlab.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0C0B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Doto:wght@700;900&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Tokens, header and buttons match index.html. */
+:root {
+  --bench: #0A0C0B; --panel: #0F1211; --ink: #F1F3EE; --rule: #1F2522; --mute: #8B958F;
+  --fluo: #B4F02A; --line: #2B322E; --deep: #060807; --on-fluo: #0B1210; --soft2: #181D1A; --rhod: #FF3D7F;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", monospace;
+  --dots: "Doto", "Martian Mono", monospace;
+  --pad: clamp(16px, 2.6vw, 44px);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink); background-color: var(--bench);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.016) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.016) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wrap { padding: 0 var(--pad); }
+header { position: sticky; top: 0; z-index: 20; background: rgba(10, 12, 11, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand, nav a, .btn { white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 500 20px/1 var(--sans); letter-spacing: -0.03em; }
+.brand svg { width: 28px; height: 28px; }
+nav { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+nav a:not(.btn) { text-decoration: none; font: 400 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+nav a:not(.btn):hover, nav a[aria-current] { color: var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 20px;
+  border: 1px solid var(--line); border-radius: 3px; background: transparent; color: var(--ink);
+  font: 500 14.5px/1 var(--sans); text-decoration: none; cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.solid { background: var(--ink); border-color: var(--ink); color: var(--bench); }
+.btn.solid:hover { background: var(--fluo); border-color: var(--fluo); color: var(--on-fluo); }
+.btn.small { height: 34px; padding: 0 14px; font-size: 13.5px; border-radius: 3px; }
+h1, h2, h3 { font-family: var(--sans); font-weight: 400; margin: 0; letter-spacing: -0.03em; }
+h1 em, h2 em { font-style: normal; color: var(--mute); padding: 0 0.12em; margin: 0 -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+.lead { padding: clamp(56px, 8vw, 112px) 0 clamp(40px, 5vw, 72px); }
+.lead h1 { font-size: clamp(34px, 4.2vw, 64px); line-height: 1.04; max-width: 12em; }
+.lead p { margin: 28px 0 0; font-size: clamp(18px, 1.5vw, 21px); color: var(--mute); max-width: 36em; }
+.lead p b { color: var(--ink); font-weight: 600; }
+
+/* Where the lab stands, read off the public record. */
+.now { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--panel); }
+.now div { padding: 22px 24px 24px; border-right: 1px solid var(--rule); }
+.now div:last-child { border-right: 0; }
+.now .fig { font: 900 clamp(34px, 3.6vw, 54px)/1 var(--dots); letter-spacing: 0.02em; }
+.now p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--mute); }
+.now a { color: var(--ink); }
+
+.key { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 34px 0 0; font-size: 14.5px; color: var(--mute); }
+.chip { display: inline-block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.04em; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; color: var(--ink); }
+.chip.live { background: var(--fluo); color: var(--on-fluo); }
+.chip.wait { background: var(--panel); }
+.chip.none { border-style: dashed; border-color: var(--mute); color: var(--mute); }
+
+.phase { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); padding: clamp(48px, 6vw, 88px) 0; border-top: 1px solid var(--line); margin-top: clamp(48px, 6vw, 88px); }
+.phase + .phase { margin-top: 0; }
+.phase .no { font: 900 clamp(54px, 6vw, 92px)/0.9 var(--dots); }
+.phase .when { margin: 14px 0 18px; font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+.phase h2 { font-size: clamp(24px, 2.2vw, 34px); line-height: 1.1; }
+.phase .goal { margin: 16px 0 0; color: var(--mute); max-width: 24em; }
+.items { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); }
+.items li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: start; padding: 20px 24px; border-bottom: 1px solid var(--rule); }
+.items li:last-child { border-bottom: 0; }
+.items h3 { font-size: 19px; letter-spacing: -0.02em; line-height: 1.25; }
+.items p { grid-column: 1; margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--mute); max-width: 44em; }
+.items .chip { grid-column: 2; grid-row: 1; margin-top: 2px; }
+.items .tok { grid-column: 1; font: 400 11px/1.4 var(--mono); color: var(--ink); }
+.items .tok::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rhod); margin-right: 8px; }
+
+.rules { border-top: 1px solid var(--line); padding: clamp(48px, 6vw, 88px) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 72px); }
+.rules h2 { font-size: clamp(24px, 2.2vw, 34px); line-height: 1.1; margin-bottom: 20px; }
+.rules ul { margin: 0; padding: 0; list-style: none; }
+.rules li { padding: 14px 0; border-top: 1px solid var(--rule); font-size: 16px; color: var(--mute); }
+.rules li b { color: var(--ink); font-weight: 600; }
+.stamp { margin: 0; padding: 0 0 clamp(48px, 6vw, 88px); font: 400 11px/1.6 var(--mono); color: var(--mute); }
+
+.closing { text-align: center; padding: clamp(80px, 11vw, 150px) 0; background: var(--deep); color: var(--ink); }
+.closing h2 { font-size: clamp(34px, 4.4vw, 68px); line-height: 0.96; max-width: 11em; margin: 0 auto 34px; }
+.closing h2 em { color: var(--mute); }
+.closing .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.closing .btn { border-color: var(--line); }
+.closing .btn:not(.solid) { background: var(--deep); color: var(--ink); }
+
+@media (max-width: 980px) {
+  nav a:not(.btn):not([aria-current]) { display: none; }
+  .now { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .now div:nth-child(2) { border-right: 0; }
+  .now div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .phase, .rules { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .now { grid-template-columns: 1fr; }
+  .now div { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .now div:last-child { border-bottom: 0; }
+  .items li { grid-template-columns: 1fr; padding: 18px 16px; }
+  .items .chip { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* The open bench. */
+.sec { border-top: 1px solid var(--line); padding: clamp(40px, 5vw, 72px) 0; display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); }
+.sec > div:first-child h2 { font-size: clamp(24px, 2.2vw, 34px); line-height: 1.1; }
+.sec > div:first-child p { margin: 16px 0 0; color: var(--mute); max-width: 26em; font-size: 16px; }
+.label { font: 400 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.box + .box { margin-top: 16px; }
+.box-head { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th { text-align: left; padding: 10px 16px; font: 400 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { padding: 13px 16px; border-bottom: 1px solid var(--rule); font-size: 15px; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+td small { display: block; color: var(--mute); font-size: 13px; margin-top: 2px; }
+td .mark { font: 500 9.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 5px; border: 1px solid var(--line); border-radius: 3px; margin-left: 8px; vertical-align: 2px; }
+td .mark.hold { background: var(--fluo); color: var(--on-fluo); border-color: var(--fluo); }
+td a, .note a, .out a { text-decoration: underline; text-decoration-color: var(--mute); text-underline-offset: 3px; }
+.empty { padding: 22px 16px; color: var(--mute); font-size: 15px; }
+form { display: grid; gap: 16px; padding: 18px 16px 20px; }
+form label { display: grid; gap: 6px; font: 400 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+input[type=text], input[type=password], textarea { width: 100%; background: var(--deep); color: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 11px 12px; font: 400 14px/1.4 var(--mono); }
+textarea { min-height: 150px; resize: vertical; }
+input[type=file] { font: 400 13px var(--sans); color: var(--mute); }
+form .row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+form .hint, .note { font: 400 13.5px/1.5 var(--sans); color: var(--mute); text-transform: none; letter-spacing: 0; margin: 0; }
+.out { padding: 16px; border-top: 1px solid var(--line); font-size: 15px; }
+.out.bad { color: var(--rhod); }
+.out dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; margin: 12px 0 0; }
+.out dt { font: 400 10.5px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+.out dd { margin: 0; font: 400 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+.out .keep { margin-top: 14px; padding: 12px; border: 1px solid var(--fluo); border-radius: 3px; }
+.out .keep b { font-weight: 500; }
+pre { margin: 0; padding: 16px; overflow-x: auto; font: 400 12px/1.7 var(--mono); color: #C2C9C4; background: var(--deep); }
+.plain { margin: 0; padding: 0; list-style: none; }
+.plain li { padding: 14px 16px; border-bottom: 1px solid var(--rule); font-size: 15.5px; color: var(--mute); }
+.plain li:last-child { border-bottom: 0; }
+.plain li b { color: var(--ink); font-weight: 500; }
+@media (max-width: 980px) { .sec { grid-template-columns: 1fr; } form .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24">
+      <g fill="currentColor" opacity=".4">
+        <circle cx="5.5" cy="5.5" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/>
+        <circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/>
+        <circle cx="5.5" cy="18.5" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/><circle cx="18.5" cy="18.5" r="1.8"/>
+      </g>
+      <circle cx="18.5" cy="5.5" r="3.6" fill="#B4F02A"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html"><svg><use href="#mark"/></svg>Brier Lab</a>
+    <nav>
+      <a href="how.html">How it works</a>
+      <a href="index.html#record">The record</a>
+      <a href="index.html#traders">For traders</a>
+      <a href="index.html#lab">Lab notes</a>
+      <a href="bench.html" aria-current="page">Open bench</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="index.html#verify">Verify</a>
+      <a class="btn solid small" href="index.html#record">See the record</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="lead">
+      <h1>Bring your own forecasts. <em>Same seal, same score.</em></h1>
+      <p>Any lab, model or person can seal forecasts on the trials in the record. The site hashes them the way it hashes its own, timestamps the fingerprint outside the lab, and scores every entry by the same rules when results arrive. <b>No forecast here has been scored yet, so nobody is ranked, including the lab.</b></p>
+    </div>
+
+    <div class="now" aria-label="The bench today">
+      <div><div class="fig" id="n-open">...</div><p>trials still open to forecast. <a href="bench-trials.csv">Download the list</a></p></div>
+      <div><div class="fig" id="n-entries">...</div><p>outside entries with a sealed submission.</p></div>
+      <div><div class="fig" id="n-resolved">...</div><p>results that count toward scores so far.</p></div>
+      <div><div class="fig" id="n-rank">...</div><p>scored forecasts an entry needs before it is ranked.</p></div>
+    </div>
+
+    <section class="sec" id="board">
+      <div>
+        <h2>The board</h2>
+        <p>Scored by Brier score: the squared gap between the forecast and what happened, averaged. Lower is better. "Lab on same trials" is the lab's published forecast on exactly the trials an entry was scored on.</p>
+      </div>
+      <div>
+        <div class="box">
+          <div class="box-head label"><span>The lab's forecasters</span><span id="as-of"></span></div>
+          <div class="scroll"><table><thead><tr><th>Forecaster</th><th class="num">Scored</th><th class="num">Brier</th><th class="num">Right side</th></tr></thead><tbody id="lab-rows"></tbody></table></div>
+        </div>
+        <div class="box">
+          <div class="box-head label"><span>Outside entries</span><span>Names are self-declared, not verified</span></div>
+          <div class="scroll" id="entry-wrap" hidden><table><thead><tr><th>Rank</th><th>Entry</th><th class="num">Forecasts</th><th class="num">Scored</th><th class="num">Brier</th><th class="num">Lab on same trials</th><th>Sealed files</th></tr></thead><tbody id="entry-rows"></tbody></table></div>
+          <div class="empty" id="entry-empty">Loading the board.</div>
+        </div>
+        <div class="box" id="field-box" hidden>
+          <div class="box-head label"><span>The field</span><span id="field-note"></span></div>
+          <div class="scroll"><table><thead><tr><th>Trial</th><th class="num">Entries</th><th class="num">Lowest</th><th class="num">Middle</th><th class="num">Highest</th></tr></thead><tbody id="field-rows"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="enter">
+      <div>
+        <h2>Seal a submission</h2>
+        <p>One file of probabilities, at least 10 trials. Nothing else is asked for: no email, no account. The first submission under a name returns a key. Keep it, because adding to that entry later needs it and it cannot be recovered.</p>
+      </div>
+      <div>
+        <div class="box">
+          <div class="box-head label"><span>Submit</span><span>Sealed the moment it arrives</span></div>
+          <form id="form">
+            <div class="two">
+              <label>Entry name<input type="text" id="f-name" maxlength="40" required autocomplete="off" placeholder="North Lab"></label>
+              <label>Method, in a few words<input type="text" id="f-model" maxlength="80" required autocomplete="off" placeholder="gradient boosting v3"></label>
+            </div>
+            <label>Forecasts: one "NCT number, probability" per line, or a JSON list
+              <textarea id="f-text" spellcheck="false" placeholder="NCT06839066, 0.35&#10;NCT07533786, 0.6"></textarea>
+            </label>
+            <div class="row"><input type="file" id="f-file" accept=".csv,.json,.txt" aria-label="Load forecasts from a file"><p class="hint">Loading a file fills the box above. Probabilities run from 0 to 1.</p></div>
+            <label>Key, only when adding to an existing entry<input type="password" id="f-key" autocomplete="off"></label>
+            <div class="row"><button class="btn solid" id="f-go" type="submit">Seal this submission</button><p class="hint" id="f-state"></p></div>
+          </form>
+          <div class="out" id="out" hidden></div>
+        </div>
+        <div class="box">
+          <div class="box-head label"><span>From a script</span><span>POST /api/bench/submit</span></div>
+<pre>curl -X POST https://brierlab.com/api/bench/submit \
+  -H "content-type: application/json" \
+  -d '{"name": "North Lab", "model": "gradient boosting v3",
+       "forecasts": [{"nct": "NCT06839066", "probability": 0.35}]}'
+
+# Later submissions under the same name add  "key": "..."
+# The board as data: GET /api/bench</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="rules">
+      <div>
+        <h2>The rules</h2>
+        <p>The same ones the lab scores itself by. The full text is in the public repository, in src/outcomes.mjs and src/bench.mjs.</p>
+      </div>
+      <div>
+        <div class="box"><ul class="plain">
+          <li><b>Open trials only.</b> A submission may cover any trial on the record whose result is not yet known.</li>
+          <li><b>Sealed on arrival.</b> Each forecast becomes one hash, the hashes fold into one fingerprint, and the fingerprint is sent to OpenTimestamps for a Bitcoin timestamp. The time that counts is the time the site received it.</li>
+          <li><b>A full day ahead.</b> An entry is scored on its latest forecast sealed at least one full day before the result was reported. Later ones do not count for that trial.</li>
+          <li><b>Same results, same exclusions.</b> A trial with no pass or fail reading is void for everyone. Each result links to its source on the record.</li>
+          <li id="rule-gap"><b>One seal a week.</b> An entry can add a new sealed submission every 7 days. Earlier ones stay on the record.</li>
+          <li><b>Ranked after <span id="rule-rank">10</span>.</b> An entry with fewer scored forecasts is listed with its numbers but not ranked.</li>
+          <li><b>No prizes.</b> Nothing is paid or staked. The board shows who was right, and that is all.</li>
+          <li><b>Names.</b> Letters and numbers only, no links. The lab removes names that are abusive or pass off as someone else, and says so in the lab notes.</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section class="sec" id="holders" hidden>
+      <div>
+        <h2>For holders</h2>
+        <p id="hold-lede"></p>
+      </div>
+      <div>
+        <div class="box"><ul class="plain">
+          <li id="hold-1"></li>
+          <li id="hold-2"></li>
+          <li id="hold-3"></li>
+        </ul>
+        <div class="out"><div class="row"><button class="btn" id="w-go" type="button">Sign in with a wallet</button><span class="note" id="w-state">Signing is free and sends no transaction.</span></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const num = (x, d = 3) => (x == null ? "none yet" : x.toFixed(d));
+const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const wallet = { pass: null, address: null, holder: false };
+const auth = () => (wallet.pass ? { authorization: `Bearer ${wallet.pass}` } : {});
+let B = null;
+
+// A sealed file. With a token, a fresh one needs the signed-in wallet's pass,
+// which a plain link cannot carry, so it is fetched and handed over.
+async function openFile(path, name) {
+  const res = await fetch(path, { headers: auth() });
+  if (!res.ok) return alertLine((await res.json().catch(() => ({}))).error ?? "That file could not be read.");
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function alertLine(text) {
+  const el = $("entry-empty");
+  el.textContent = text;
+  el.hidden = false;
+}
+
+function draw() {
+  $("n-open").textContent = B.open;
+  $("n-entries").textContent = B.entries.length;
+  $("n-resolved").textContent = B.resolved;
+  $("n-rank").textContent = B.minRanked;
+  $("rule-rank").textContent = B.minRanked;
+  $("as-of").textContent = "Results read " + day(B.asOf);
+  $("lab-rows").innerHTML = B.lab
+    .map((f) => `<tr><td>${esc(f.name)}</td><td class="num">${f.n}</td><td class="num">${num(f.brier)}</td><td class="num">${f.n ? `${f.right} of ${f.n}` : "none yet"}</td></tr>`)
+    .join("");
+  const has = B.entries.length > 0;
+  $("entry-wrap").hidden = !has;
+  $("entry-empty").hidden = has;
+  $("entry-empty").textContent = "No outside entry yet. A sealed submission appears here within a few minutes.";
+  let rank = 0;
+  $("entry-rows").innerHTML = B.entries
+    .map((e) => {
+      const files = e.seals
+        .slice(-3)
+        .map((s) => `<a href="/api/bench/entry/${e.slug}/${s.n}.json" data-file="${e.slug}-${s.n}.json">${day(s.at)}</a>${s.stamped ? ` (<a href="/api/bench/entry/${e.slug}/${s.n}.ots">proof</a>)` : ""}`)
+        .join(", ");
+      return `<tr><td class="num">${e.ranked ? ++rank : "not yet"}</td>
+        <td>${esc(e.name)}${e.holder ? '<span class="mark hold">Holder</span>' : ""}<small>${esc(e.method)}</small></td>
+        <td class="num">${e.forecasts}</td><td class="num">${e.scored}</td><td class="num">${num(e.brier)}</td><td class="num">${num(e.labOnSame)}</td>
+        <td>${files}${e.seals.length > 3 ? `<small>${e.seals.length} seals in all</small>` : ""}</td></tr>`;
+    })
+    .join("");
+  if (B.token) {
+    const { symbol, holdMin } = B.token;
+    const amount = `${holdMin.toLocaleString("en-US")} ${esc(symbol)}`;
+    $("holders").hidden = false;
+    $("hold-lede").textContent = `Holding ${holdMin.toLocaleString("en-US")} ${symbol} in a signed-in wallet opens the bench early. Nothing is paid out for holding.`;
+    $("hold-1").innerHTML = `<b>Seal daily.</b> An entry sealed from a wallet holding ${amount} can add a submission every day, where others wait 7 days. A forecast made closer to the result usually scores better.`;
+    $("hold-2").innerHTML = `<b>Read sealed files at once.</b> Each sealed file opens to everyone ${B.holdDays} days after sealing. Holders read it straight away. Fingerprints and proofs are public from the start.`;
+    $("hold-3").innerHTML = `<b>See the field live.</b> Where at least three entries have a view on a trial, holders see the lowest, middle and highest forecast now. Everyone else sees the field as it stood ${B.holdDays} days ago.`;
+    $("rule-gap").innerHTML = `<b>One seal a week.</b> An entry can add a new sealed submission every 7 days, or every day from a signed-in wallet holding ${amount}. Earlier ones stay on the record.`;
+  }
+}
+
+async function loadField() {
+  const res = await fetch("/api/bench/field", { headers: auth() }).catch(() => null);
+  const f = res?.ok ? await res.json() : null;
+  if (!f || !f.trials.length) return ($("field-box").hidden = true);
+  $("field-box").hidden = false;
+  $("field-note").textContent = f.delayDays ? `As it stood ${f.delayDays} days ago` : "Live";
+  const pc = (x) => Math.round(x * 100) + "%";
+  $("field-rows").innerHTML = f.trials.map((t) => `<tr><td><a href="index.html#record">${t.nct}</a></td><td class="num">${t.entries}</td><td class="num">${pc(t.low)}</td><td class="num">${pc(t.median)}</td><td class="num">${pc(t.high)}</td></tr>`).join("");
+}
+
+async function load() {
+  const res = await fetch("/api/bench").catch(() => null);
+  if (!res?.ok) return alertLine("The board could not be loaded. Try again in a minute.");
+  B = await res.json();
+  draw();
+  loadField();
+}
+load();
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-file]");
+  if (!a || !B?.token) return;
+  e.preventDefault();
+  openFile(a.getAttribute("href"), a.dataset.file);
+});
+
+// Forecasts as typed or loaded: a JSON list, or lines of "NCT..., 0.35".
+function parse(text) {
+  const t = text.trim();
+  if (!t) throw new Error("Add your forecasts first.");
+  if (t[0] === "[" || t[0] === "{") {
+    const j = JSON.parse(t);
+    const list = Array.isArray(j) ? j : j.forecasts;
+    if (!Array.isArray(list)) throw new Error("The JSON must be a list of {nct, probability}.");
+    return list.map((f) => ({ nct: f.nct, probability: Number(f.probability) }));
+  }
+  const out = [];
+  for (const line of t.split(/\r?\n/)) {
+    const cells = line.split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+    if (!cells[0] || /^nct$/i.test(cells[0])) continue;
+    const p = cells.slice(1).find((c) => c !== "" && !isNaN(Number(c)));
+    if (p === undefined) throw new Error(`No probability on the line for ${cells[0]}.`);
+    out.push({ nct: cells[0], probability: Number(p) });
+  }
+  return out;
+}
+$("f-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (file) $("f-text").value = await file.text();
+});
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = $("out");
+  const fail = (text) => {
+    out.hidden = false;
+    out.className = "out bad";
+    out.textContent = text;
+  };
+  let forecasts;
+  try {
+    forecasts = parse($("f-text").value);
+  } catch (err) {
+    return fail(err.message);
+  }
+  $("f-go").disabled = true;
+  $("f-state").textContent = "Sealing and asking for a timestamp.";
+  try {
+    const key = $("f-key").value.trim();
+    const res = await fetch("/api/bench/submit", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...auth() },
+      body: JSON.stringify({ name: $("f-name").value, model: $("f-model").value, forecasts, ...(key ? { key } : {}) }),
+    });
+    const r = await res.json().catch(() => ({}));
+    if (!res.ok) return fail(r.error ?? "The submission was not accepted.");
+    out.hidden = false;
+    out.className = "out";
+    out.innerHTML = `Sealed. ${r.count} forecasts are on the record under <b>${esc(r.entry)}</b>.
+      <dl>
+        <dt>Fingerprint</dt><dd>${r.root}</dd>
+        <dt>Sealed at</dt><dd>${r.sealedAt}</dd>
+        <dt>Timestamp</dt><dd>${r.stamped ? `Sent to OpenTimestamps. <a href="${r.proof}">Download the proof</a>; it becomes a Bitcoin proof within a few hours.` : "The timestamp service did not answer, so this seal rests on the site's own clock."}</dd>
+        <dt>Sealed file</dt><dd><a href="${r.file}" data-file="${esc(r.entry)}-${r.seal}.json">Download</a></dd>
+        <dt>Next seal</dt><dd>from ${r.nextSeal.slice(0, 16).replace("T", " ")} UTC</dd>
+      </dl>
+      ${r.key ? `<div class="keep"><b>Keep this key. It is shown once.</b> Adding to this entry later needs it, and nobody can recover it.<dl><dt>Key</dt><dd>${r.key}</dd></dl></div>` : ""}`;
+    load();
+  } catch {
+    fail("The site could not be reached. Nothing was sealed; try again.");
+  } finally {
+    $("f-go").disabled = false;
+    $("f-state").textContent = "";
+  }
+});
+
+// Wallet sign-in, shown only when there is a token. A signature, no transaction.
+$("w-go").addEventListener("click", async () => {
+  const say = (t) => ($("w-state").textContent = t);
+  const eth = window.ethereum;
+  if (!eth) return say("No wallet was found in this browser.");
+  try {
+    const [address] = await eth.request({ method: "eth_requestAccounts" });
+    const json = (path, body) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const asked = await json("/api/signin", { address });
+    if (!asked.ok) return say("Sign-in could not start.");
+    const { text, expires } = await asked.json();
+    const hexText = "0x" + [...new TextEncoder().encode(text)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const signature = await eth.request({ method: "personal_sign", params: [hexText, address] });
+    const made = await json("/api/session", { address, expires, signature });
+    if (!made.ok) return say((await made.json().catch(() => ({}))).error ?? "Sign-in failed.");
+    Object.assign(wallet, await made.json());
+    const me = await fetch("/api/me", { headers: auth() });
+    if (me.ok) Object.assign(wallet, await me.json());
+    say(wallet.holder ? `Signed in as ${wallet.address.slice(0, 6)}...${wallet.address.slice(-4)}. This wallet holds enough, so daily seals and early reading are on.` : `Signed in as ${wallet.address.slice(0, 6)}...${wallet.address.slice(-4)}. This wallet holds ${wallet.balance ?? 0} ${B.token.symbol}, below the ${B.token.holdMin.toLocaleString("en-US")} needed.`);
+    loadField();
+  } catch (err) {
+    say(err?.code === 4001 ? "Sign-in was cancelled." : "Sign-in failed. Try again.");
+  }
+});
+</script>
+</body>
+</html>

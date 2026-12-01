@@ -3,6 +3,7 @@
 // check of every sealed trial against the public registry; /api/report and
 // /api/reports: evidence reports made on request (src/ondemand.mjs); and the
 // wallet routes, which stay off until a token address is set (src/token.mjs).
+import { board, entryFile, field, submit } from "./bench.mjs";
 import { commission, getReport, listReports } from "./ondemand.mjs";
 import { Refused, holds, signIn, signInText, signedInAs, tokenInfo } from "./token.mjs";
 
@@ -71,6 +72,13 @@ async function routes(request, env, ctx, url) {
   if (path === "/api/report" && request.method === "POST") return commission(request, env, ctx);
   const one = path.match(/^\/api\/report\/(NCT\d{8})(?:\.(txt|ots))?$/);
   if (one && get) return getReport(env, one[1], one[2]);
+
+  // The open bench (src/bench.mjs): outside forecasts, sealed and scored.
+  if (path === "/api/bench" && get) return board(request, env);
+  if (path === "/api/bench/submit" && request.method === "POST") return submit(request, env);
+  if (path === "/api/bench/field" && get) return field(request, env);
+  const sealed = path.match(/^\/api\/bench\/entry\/([a-z0-9-]{3,40})\/(\d{1,3})\.(json|ots)$/);
+  if (sealed && get) return entryFile(request, env, sealed[1], Number(sealed[2]), sealed[3]);
 
   // Wallet routes. With no token set they answer 404 like any unknown path.
   const token = path === "/api/signin" || path === "/api/session" || path === "/api/me" || path.startsWith("/early/") ? await tokenInfo(env) : null;
