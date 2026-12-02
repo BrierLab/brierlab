@@ -4,6 +4,7 @@
 // /api/reports: evidence reports made on request (src/ondemand.mjs); and the
 // wallet routes, which stay off until a token address is set (src/token.mjs).
 import { board, entryFile, field, submit } from "./bench.mjs";
+import { mcp } from "./mcp.mjs";
 import { commission, getReport, listReports } from "./ondemand.mjs";
 import { Refused, holds, signIn, signInText, signedInAs, tokenInfo } from "./token.mjs";
 
@@ -134,6 +135,17 @@ export default {
       } catch (e) {
         return Response.json({ error: "The registry did not answer. The page shows our last saved check instead." }, { status: 502, headers: { "cache-control": "no-store" } });
       }
+    }
+    // The agent door (src/mcp.mjs). Each tool runs one of the routes below as
+    // this caller, with no Origin, so an agent is treated like a script.
+    if (url.pathname === "/mcp") {
+      const api = (method, path, body) => {
+        const to = new URL(path, url);
+        const headers = new Headers({ "content-type": "application/json" });
+        for (const h of ["cf-connecting-ip", "authorization"]) if (request.headers.get(h)) headers.set(h, request.headers.get(h));
+        return routes(new Request(to, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), env, ctx, to);
+      };
+      return mcp(request, env, ctx, api);
     }
     // Held forecasts live under /early/. Any spelling of a path that could
     // reach that folder (encoded letters, doubled or back slashes, capitals)

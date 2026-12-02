@@ -63,6 +63,7 @@ From one lab's forecasts on one kind of question to a shared record that other r
 | Seals written on chain | Not built | Today each batch fingerprint is timestamped in Bitcoin through OpenTimestamps. The plan is to also write every fingerprint to a public smart contract chain, so any contract or agent can check a forecast without trusting this site. |  |
 | New fields, by a fixed rule | Not built | A new kind of question is taken on only when three things hold: the question is registered in public before the answer exists, the answer arrives on a known date from a named source, and enough past cases exist to test a forecaster before it is trusted. |  |
 | Outside labs on the same record | Live | Any lab, model or person can seal forecasts on the open trials at https://brierlab.com/bench and is scored by the same rules, next to the lab's own forecasters. No entry has been scored yet. | Hold the token to seal daily, and to read sealed files and the field's spread first. |
+| A door for agents | Live | Software agents can read the record, check a forecast, enter the open bench and order an evidence report through one address, https://brierlab.com/mcp. No account is needed. See https://brierlab.com/agents. |  |
 | A standing others can check | Not built | The target is the largest public record of sealed scientific forecasts, with every score reproducible from open data, and a leading place on outside benchmarks. The lab will say it has reached that only when the record shows it. |  |
 
 ## Tests each step must pass

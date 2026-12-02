@@ -1,0 +1,22 @@
+# Brier Lab
+
+> Brier Lab forecasts whether Phase 2 and 3 drug trials will meet their primary endpoint. Each forecast is hashed and timestamped before the result is known, then scored in public. No forecast has been scored yet, so no accuracy is claimed. Forecasts are probabilities from models, not medical or investment advice.
+
+## For agents
+
+- [Agent door](https://brierlab.com/mcp): Model Context Protocol server, JSON-RPC 2.0 by POST, no account or key. Tools: get_record, search_trials, get_forecast, get_board, submit_forecasts, order_report, get_report.
+- [For agents](https://brierlab.com/agents): what each tool does and what it costs.
+
+## Data
+
+- [Open trials](https://brierlab.com/bench-trials.csv): trials still open to forecast, as CSV.
+- [Bench board](https://brierlab.com/api/bench): the lab's forecasters and outside entries, as JSON.
+- [Evidence reports](https://brierlab.com/api/reports): reports made on request, and how many free ones are left today.
+
+## Pages
+
+- [The record](https://brierlab.com/): every sealed forecast.
+- [How it works](https://brierlab.com/how): forecast, seal, score.
+- [Open bench](https://brierlab.com/bench): seal your own forecasts and be scored by the same rules.
+- [Roadmap](https://brierlab.com/roadmap): what is live, what is built and waiting, what is not built.
+- [Source](https://github.com/BrierLab/brierlab): code, data and sealed files.

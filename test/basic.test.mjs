@@ -6,7 +6,7 @@ import { keccak_256 } from "@noble/hashes/sha3.js";
 import { resultIsPublic } from "../src/briefs.mjs";
 import { leafText } from "../src/record.mjs";
 import { signIn, signInText, signedInAs } from "../src/token.mjs";
-import { cleanPath } from "../src/worker.mjs";
+import worker, { cleanPath } from "../src/worker.mjs";
 
 const hex = (b) => Buffer.from(b).toString("hex");
 
@@ -195,4 +195,57 @@ test("with a token, holders read a fresh seal at once and re-seal daily; others 
   entry.seals[0].at = new Date(Date.now() - 8 * 86_400_000).toISOString();
   env.kv.set("bench:e:north-lab", JSON.stringify({ ...JSON.parse(env.kv.get("bench:e:north-lab")), seals: [entry.seals[0], JSON.parse(env.kv.get("bench:e:north-lab")).seals[1]] }));
   assert.equal((await entryFile(getUrl(first.file), env, "north-lab", 1, "json")).status, 200);
+});
+
+test("an agent can read the record, enter the bench and is refused in plain words, all through /mcp", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response(new Uint8Array(64)));
+  const data = {
+    seal: { name: "live-test", root: "ab".repeat(32), count: 2, sealedAt: "2026-11-22T16:31:23.237Z", stamp: { state: "confirmed", date: "2026-11-24" } },
+    scored: 0,
+    results: { checkedAt: "2026-11-30T00:00:00.000Z", pastFinish: 0, reported: 0, notCounted: 0 },
+    trials: [
+      { nct: openNcts[0], title: "A Study of Examplumab in Asthma", sponsor: "Example Pharma", phase: "Phase 3", due: "2026-12-20", enrollment: 300, base: 0.6, researched: 0.72, learned: 0.5512, rationale: "Because.", sources: 4, state: "screened", leaf: "cd".repeat(32) },
+      { nct: openNcts[1], title: "A Study of Otherstatin", sponsor: "Other Bio", phase: "Phase 2", due: "2026-12-05", enrollment: 80, base: 0.3, researched: null, learned: 0.2, rationale: "Hm.", sources: 0, state: "public", leaf: "ef".repeat(32) },
+    ],
+  };
+  const base = fakeEnv();
+  const env = { ...base, ASSETS: { fetch: async (u) => (new URL(u.url ?? u).pathname === "/data.js" ? new Response(`window.READOUT = ${JSON.stringify(data)};\n`) : base.ASSETS.fetch(u.url ?? u)) } };
+  const ctx = { waitUntil() {} };
+  let id = 0;
+  const send = (method, params, extra = {}) =>
+    worker.fetch(new Request("https://brierlab.com/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", ...(extra.note ? {} : { id: ++id }), method, params }) }), env, ctx);
+  const call = async (name, args = {}) => (await (await send("tools/call", { name, arguments: args })).json()).result;
+  const read = (r) => JSON.parse(r.content[0].text);
+
+  const hello = (await (await send("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "0" } })).json()).result;
+  assert.equal(hello.protocolVersion, "2025-03-26");
+  assert.ok(hello.capabilities.tools);
+  assert.equal((await send("notifications/initialized", {}, { note: true })).status, 202);
+  const listed = (await (await send("tools/list", {})).json()).result.tools;
+  assert.deepEqual(listed.map((x) => x.name), ["get_record", "search_trials", "get_forecast", "get_board", "submit_forecasts", "order_report", "get_report"]);
+  assert.equal((await worker.fetch(new Request("https://brierlab.com/mcp"), env, ctx)).status, 405);
+
+  assert.equal(read(await call("get_record")).forecastsScored, 0);
+  const found = read(await call("search_trials", { query: "asthma" }));
+  assert.equal(found.matched, 1);
+  assert.equal(found.trials[0].chanceOfSuccess, 0.72);
+  assert.equal(read(await call("search_trials", {})).matched, 1, "a trial set aside is not listed as open");
+  const one = read(await call("get_forecast", { nct: openNcts[0].toLowerCase() }));
+  assert.equal(one.forecasts.learnedModel, 0.551);
+  assert.equal(one.seal.leaf, "cd".repeat(32));
+  const missing = await call("get_forecast", { nct: "NCT99999999" });
+  assert.equal(missing.isError, true);
+  assert.match(missing.content[0].text, /not on the sealed record/);
+
+  const entered = read(await call("submit_forecasts", { name: "Agent Seven", model: "llm ensemble", forecasts: picks() }));
+  assert.match(entered.key, /^[0-9a-f]{48}$/);
+  const again = await call("submit_forecasts", { name: "Agent Seven", model: "llm ensemble", forecasts: picks() });
+  assert.equal(again.isError, true);
+  assert.match(again.content[0].text, /name is taken/);
+  assert.equal(read(await call("get_board")).entries[0].name, "Agent Seven");
+  const order = await call("order_report", { nct: openNcts[0] });
+  assert.equal(order.isError, true, "with no model key set, ordering says so instead of failing silently");
+  assert.match(order.content[0].text, /not switched on/);
+  const unknown = await (await send("tools/call", { name: "constructor", arguments: {} })).json();
+  assert.equal(unknown.error.code, -32602);
 });
