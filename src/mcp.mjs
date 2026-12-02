@@ -44,6 +44,27 @@ export const TOOLS = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "get_model",
+    title: "The learned model's fact sheet",
+    description: "The lab's second forecaster is a learned model: boosted decision trees trained on past trials. This returns its version, what it was trained on, how it did on trials it never saw, the inputs that matter most, and the name of every input run_model accepts.",
+    inputSchema: { type: "object", properties: {} },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "run_model",
+    title: "Run the learned model, with what-ifs",
+    description: "Run the lab's learned model on one open trial and see its probability, the past trials it leans on, and what happens when you change inputs. For example, set placeboControlled to 1 or phase3 to 0 and compare. A what-if is an experiment, not a sealed forecast.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        nct: str("The trial number."),
+        changes: { type: "object", description: "Optional. Input names from get_model mapped to new numbers, at most 20. Yes or no inputs take 1 or 0.", additionalProperties: { type: "number" } },
+      },
+      required: ["nct"],
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "get_board",
     title: "The open bench board",
     description: "The lab's forecasters and every outside entry, scored by the same rule. Also says how many trials are open to forecast.",
@@ -94,6 +115,25 @@ async function record(env, request) {
   const text = await (await env.ASSETS.fetch(new URL("/data.js", request.url))).text();
   cached = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
   return cached;
+}
+
+let model = null;
+async function learned(env, request) {
+  if (model) return model;
+  const text = await (await env.ASSETS.fetch(new URL("/model.js", request.url))).text();
+  model = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+  return model;
+}
+// The same walk the How it works page does: start from the base, add the leaf
+// each tree lands on, and squash the total into a probability.
+export function walk(m, x) {
+  let z = m.base;
+  for (const tree of m.trees) {
+    let node = tree;
+    while (node.f !== undefined) node = x[node.f] <= node.t ? node.l : node.r;
+    z += node.v;
+  }
+  return 1 / (1 + Math.exp(-z));
 }
 
 const STATE = {
@@ -170,6 +210,59 @@ const tools = {
       },
       registry: `https://clinicaltrials.gov/study/${t.nct}`,
     };
+  },
+
+  async get_model(_, { env, request }) {
+    const m = await learned(env, request);
+    return {
+      version: m.version,
+      kind: `${m.trees.length} boosted decision trees`,
+      trainedOnPastTrials: m.trainedOn,
+      heldOutTest: {
+        trialsNeverSeen: m.test.n,
+        shareOfErrorRemoved: round(m.test.boosted.skill),
+        rocAuc: round(m.test.boosted.auc),
+        note: "Measured on past trials the model never trained on. Its live forecasts have not been scored yet and may do worse.",
+      },
+      inputsThatMatterMost: (m.test.importance ?? []).slice(0, 12).map((i) => i.name),
+      inputs: m.names,
+      sealedFingerprint: m.root,
+      factSheet: "https://github.com/BrierLab/brierlab/blob/main/MODEL.md",
+    };
+  },
+
+  async run_model({ nct, changes }, { env, request }) {
+    const id = String(nct ?? "").toUpperCase();
+    if (!/^NCT\d{8}$/.test(id)) throw new Bad("That is not a trial number.");
+    const m = await learned(env, request);
+    const x = m.vectors[id];
+    if (!x) throw new Bad("The learned model has no inputs for that trial. Use search_trials to find one on the record.");
+    const asSealed = walk(m, x);
+    const out = { nct: id, model: m.version, probability: round(asSealed) };
+    const entries = Object.entries(changes && typeof changes === "object" ? changes : {});
+    if (entries.length > 20) throw new Bad("Change at most 20 inputs at a time.");
+    if (entries.length) {
+      const y = [...x];
+      const changed = [];
+      for (const [name, value] of entries) {
+        const i = m.names.indexOf(name);
+        if (i < 0) throw new Bad(`"${String(name).slice(0, 40)}" is not an input. get_model lists them.`);
+        if (typeof value !== "number" || !Number.isFinite(value)) throw new Bad(`The new value for ${name} must be a number.`);
+        changed.push({ input: name, from: round(x[i]), to: value });
+        y[i] = value;
+      }
+      const after = walk(m, y);
+      out.whatIf = { changed, probability: round(after), movedByPoints: Math.round((after - asSealed) * 1000) / 10, note: "An experiment on the model, not a sealed forecast and not a claim about the real trial." };
+    }
+    const near = m.precedents?.trials?.[id];
+    if (near) {
+      out.precedents = {
+        closestPastTrials: m.precedents.near,
+        ofThoseMetEndpoint: near.met,
+        examples: near.list.slice(0, 5).map(([n, title, year, , met]) => ({ nct: n, title, year, met: !!met })),
+      };
+    }
+    return out;
   },
 
   async get_board(_, { api }) {

@@ -209,7 +209,15 @@ test("an agent can read the record, enter the bench and is refused in plain word
     ],
   };
   const base = fakeEnv();
-  const env = { ...base, ASSETS: { fetch: async (u) => (new URL(u.url ?? u).pathname === "/data.js" ? new Response(`window.READOUT = ${JSON.stringify(data)};\n`) : base.ASSETS.fetch(u.url ?? u)) } };
+  const env = { ...base, ASSETS: { fetch: async (u) => (new URL(u.url ?? u).pathname === "/data.js" ? new Response(`window.READOUT = ${JSON.stringify(data)};\n`) : new URL(u.url ?? u).pathname === "/model.js" ? new Response(`window.MODEL = ${JSON.stringify(tiny)};\n`) : base.ASSETS.fetch(u.url ?? u)) } };
+  // One tree: a placebo-controlled trial lands on a higher leaf.
+  const tiny = {
+    version: "tiny", trainedOn: 10, names: ["phase3", "placeboControlled"], base: 0, root: "aa".repeat(32),
+    trees: [{ f: 1, t: 0.5, l: { v: -1 }, r: { v: 1 } }],
+    vectors: { [openNcts[0]]: [1, 0] },
+    test: { n: 4, boosted: { skill: 0.2, auc: 0.7 }, importance: [{ name: "placeboControlled", share: 1 }] },
+    precedents: { near: 1, trials: { [openNcts[0]]: { met: 1, list: [["NCT00000099", "An older study", 2020, 9, 1]] } } },
+  };
   const ctx = { waitUntil() {} };
   let id = 0;
   const send = (method, params, extra = {}) =>
@@ -222,7 +230,7 @@ test("an agent can read the record, enter the bench and is refused in plain word
   assert.ok(hello.capabilities.tools);
   assert.equal((await send("notifications/initialized", {}, { note: true })).status, 202);
   const listed = (await (await send("tools/list", {})).json()).result.tools;
-  assert.deepEqual(listed.map((x) => x.name), ["get_record", "search_trials", "get_forecast", "get_board", "submit_forecasts", "order_report", "get_report"]);
+  assert.deepEqual(listed.map((x) => x.name), ["get_record", "search_trials", "get_forecast", "get_model", "run_model", "get_board", "submit_forecasts", "order_report", "get_report"]);
   assert.equal((await worker.fetch(new Request("https://brierlab.com/mcp"), env, ctx)).status, 405);
 
   assert.equal(read(await call("get_record")).forecastsScored, 0);
@@ -236,6 +244,14 @@ test("an agent can read the record, enter the bench and is refused in plain word
   const missing = await call("get_forecast", { nct: "NCT99999999" });
   assert.equal(missing.isError, true);
   assert.match(missing.content[0].text, /not on the sealed record/);
+
+  assert.deepEqual(read(await call("get_model")).inputs, ["phase3", "placeboControlled"]);
+  const ran = read(await call("run_model", { nct: openNcts[0], changes: { placeboControlled: 1 } }));
+  assert.equal(ran.probability, 0.269);
+  assert.equal(ran.whatIf.probability, 0.731);
+  assert.equal(ran.whatIf.movedByPoints, 46.2);
+  assert.equal(ran.precedents.examples[0].met, true);
+  assert.match((await call("run_model", { nct: openNcts[0], changes: { madeUp: 1 } })).content[0].text, /not an input/);
 
   const entered = read(await call("submit_forecasts", { name: "Agent Seven", model: "llm ensemble", forecasts: picks() }));
   assert.match(entered.key, /^[0-9a-f]{48}$/);
