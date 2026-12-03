@@ -7,6 +7,7 @@
 import { resultIsPublic } from "./briefs.mjs";
 import { forecastLiveSystem, researchSystem } from "./prompts.mjs";
 import { forecastInput, leafText } from "./record.mjs";
+import { completed } from "./ots.mjs";
 import { Refused, burned, signedInAs, tokenInfo } from "./token.mjs";
 
 const MODELS = "https://openrouter.ai/api/v1/chat/completions";
@@ -99,12 +100,32 @@ function shown({ proof, cost, paid, ...rest }) {
   return { ...rest, stamped: !!proof, paid: paid ? { tx: paid.tx, amount: paid.amount, symbol: paid.symbol } : false };
 }
 
+// How long after sealing before asking a calendar for the Bitcoin proof.
+export const SETTLE = 2 * 3_600_000;
+
+function save(env, nct, report) {
+  const { status, probability = null, madeAt, leaf = null, sources, paid } = report;
+  return env.REPORTS.put(`report:${nct}`, JSON.stringify(report), {
+    metadata: { status, probability, madeAt, leaf, sources: sources.length, paid: !!paid, stamped: !!report.proof },
+  });
+}
+
 export async function getReport(env, nct, part) {
   const report = await env.REPORTS.get(`report:${nct}`, "json");
   if (!report) return null;
   if (part === "txt") return new Response(report.sealedText, { headers: { "content-type": "text/plain; charset=utf-8", "content-disposition": `attachment; filename="${nct}.txt"` } });
   if (part === "ots") {
     if (!report.proof) return null;
+    // A proof starts as a calendar server's promise. Once the calendar has
+    // written it into a Bitcoin block, the rest of the proof is fetched and
+    // kept, so the proof no longer depends on the calendar.
+    if (Date.now() - Date.parse(report.madeAt) > SETTLE) {
+      const better = await completed(report.proof);
+      if (better) {
+        report.proof = better;
+        await save(env, nct, report);
+      }
+    }
     return new Response(Uint8Array.from(atob(report.proof), (c) => c.charCodeAt(0)), {
       headers: { "content-type": "application/octet-stream", "content-disposition": `attachment; filename="${nct}.txt.ots"` },
     });
@@ -233,10 +254,7 @@ export async function commission(request, env, ctx) {
       });
       spent = true;
       if (paid) report.paid = paid;
-      const { status, probability = null, madeAt, leaf = null, sources } = report;
-      await env.REPORTS.put(`report:${nct}`, JSON.stringify(report), {
-        metadata: { status, probability, madeAt, leaf, sources: sources.length, paid: !!paid, stamped: !!report.proof },
-      });
+      await save(env, nct, report);
       if (paid) await env.REPORTS.put(`tx:${paid.tx}`, nct);
       await say({ done: true, report: shown(report) });
     } catch (e) {

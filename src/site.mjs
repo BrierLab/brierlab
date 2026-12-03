@@ -5,6 +5,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { batchNames, earlyList, heldList, releaseDue, released } from "./batches.mjs";
 import { resultIsPublic } from "./briefs.mjs";
+import { bitcoinBlocks, readProof } from "./ots.mjs";
 import { FORECASTERS, readRequested, scoreLive } from "./outcomes.mjs";
 
 const [sealName] = process.argv.slice(2);
@@ -168,6 +169,8 @@ const stamp = existsSync(otsPath)
   ? {
       state: readFileSync(otsPath).includes(BITCOIN_TAG) ? "confirmed" : "pending",
       date: submittedOn(),
+      // The earliest Bitcoin block the proof reaches, if it reaches one.
+      block: Math.min(...bitcoinBlocks(await readProof(readFileSync(otsPath))).map((b) => b.height)) || null,
     }
   : { state: "none", date: null };
 const pc = (x) => Math.round(x * 100);

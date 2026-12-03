@@ -11,6 +11,7 @@ What a visitor can use and check right now.
 | Item | State | What it is | Token use, once a token exists |
 |---|---|---|---|
 | Sealed forecasts | Live | Every forecast is hashed and the batch fingerprint is timestamped, so no number can be edited after the fact. Anyone can recompute a forecast's hash on the Verify panel. |  |
+| A quantum resistant record | Live | The seal and its Bitcoin timestamp are made of hashes only, with no signature a quantum computer could forge, and the site agrees its encryption keys with a post-quantum method when the browser supports it. The site's certificate still uses today's signatures. |  |
 | Three forecasters on the same trials | Live | A language model, a learned model trained on about 9,400 past trials, and a plain statistical baseline. The learned model runs in your browser on the How it works page. |  |
 | Evidence reports on request | Live | Ask for a sourced report on a sealed trial. Three free reports a day across all visitors. | Burn the token to commission a report with no daily limit. |
 | Public ledger of outcomes | Live | Each result is recorded with its source. Results that were public before a forecast was sealed are listed and never counted. |  |

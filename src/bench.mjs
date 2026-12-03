@@ -13,7 +13,8 @@
 // (weekly otherwise), and holders read each sealed file and the field's
 // spread from the moment of sealing. Everyone else reads them a week later.
 // The fingerprint and its proof are public at once either way.
-import { stamp } from "./ondemand.mjs";
+import { SETTLE, stamp } from "./ondemand.mjs";
+import { completed } from "./ots.mjs";
 import { leafText } from "./record.mjs";
 import { Refused, holds, signedInAs, tokenInfo } from "./token.mjs";
 
@@ -264,8 +265,14 @@ export async function entryFile(request, env, slug, n, part) {
   const seal = entry?.seals.find((s) => s.n === n);
   if (!seal) return null;
   if (part === "ots") {
-    const proof = await env.REPORTS.get(`bench:p:${slug}:${n}`);
+    let proof = await env.REPORTS.get(`bench:p:${slug}:${n}`);
     if (!proof) return null;
+    // Once the calendar has written the fingerprint into a Bitcoin block, the
+    // rest of the proof is fetched and kept (src/ots.mjs).
+    if (Date.now() - Date.parse(seal.at) > SETTLE) {
+      const better = await completed(proof);
+      if (better) await env.REPORTS.put(`bench:p:${slug}:${n}`, (proof = better));
+    }
     return new Response(Uint8Array.from(atob(proof), (c) => c.charCodeAt(0)), {
       headers: { "content-type": "application/octet-stream", "content-disposition": `attachment; filename="${slug}-${n}.root.ots"`, "cache-control": "no-store" },
     });

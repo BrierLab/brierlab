@@ -41,7 +41,25 @@ Each script has a usage note at the top.
 
 ## Checking the seal
 
-Download the sealed file from the site's Verify section and run the two short scripts shown there. One rehashes a single forecast, the other rebuilds the root. The root of the first record was submitted to OpenTimestamps on 24 November 2026; the proof is `data/sealed/live-2026-11-22.root.ots`.
+Download the sealed file from the site's Verify section and run the two short scripts shown there. One rehashes a single forecast, the other rebuilds the root. The root of the first record was submitted to OpenTimestamps on 24 November 2026; the proof is `data/sealed/live-2026-11-22.root.ots`. `node src/upgrade.mjs` checks each proof against Bitcoin.
+
+## Quantum resistance
+
+A large quantum computer would break today's signatures (RSA and elliptic curves). The record is built so that it has none to break.
+
+What holds:
+
+- The seal is SHA-256 only: one hash per forecast and a hash tree over them (`src/seal.mjs`). No key is involved. The best known quantum attack on a hash, Grover's search, leaves SHA-256 with 128 bits of strength.
+- The timestamp is a chain of SHA-256 steps from the fingerprint to the transaction tree of a Bitcoin block, and the block is held by proof of work, not by a signature. `src/ots.mjs` reads and completes these proofs with nothing but hashes, and `node src/upgrade.mjs` checks every proof in `data/sealed/` against the block's own data at two independent block explorers. All eight batch proofs are in Bitcoin blocks as of 3 December 2026.
+- The site agrees its TLS keys with X25519MLKEM768 (ML-KEM, FIPS 203) when the client offers it. Check: `openssl s_client -connect brierlab.com:443 -groups X25519MLKEM768` and look for `Negotiated TLS1.3 group: X25519MLKEM768`.
+- The worker's sign-in pass is an HMAC-SHA-256 under a 256-bit secret, which is symmetric.
+
+What does not:
+
+- The site's TLS certificate is signed with a classical elliptic-curve signature, as every public certificate is today. Nothing in the record relies on it: the sealed file, the fingerprint and the proof are checked offline.
+- A new timestamp proof is only a calendar server's promise for its first hours. The worker fetches the Bitcoin part when a report's or bench entry's proof is downloaded more than two hours after sealing, and keeps it.
+- Wallet sign-in, balances and burns (`src/token.mjs`, off until a token exists) use the chain's elliptic-curve signatures. They gate access. No forecast, fingerprint or score depends on them.
+- Results are decided by reading a sponsor's announcement, recorded with its source. That is a matter of sources, not of cryptography.
 
 ## Running it
 

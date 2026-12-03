@@ -276,6 +276,8 @@ tr.detail small.seal-line { display: block; margin-top: 8px; font-family: var(--
 .early { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); display: grid; gap: 10px; font-size: 14.5px; }
 .early[hidden] { display: none; }
 #m-token-text a { color: inherit; overflow-wrap: anywhere; }
+.q-check { display: block; margin-top: 10px; font: 400 11px/1.6 var(--mono); overflow-wrap: anywhere; }
+#quantum .row.cap p { max-width: 44em; }
 /* The table can be wider than a phone; a trial's notes stay inside what is visible. */
 tr.detail td > * { max-width: min(54em, calc(100cqw - 44px)); }
 tr.detail td > small { display: block; }
@@ -537,6 +539,7 @@ footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; 
             <li><span>2.1</span>A SHA-256 hash for every forecast</li>
             <li><span>2.2</span>One fingerprint for the whole batch</li>
             <li><span>2.3</span>Timestamped outside the lab, in Bitcoin</li>
+            <li><span>2.4</span>Hashes only, <a href="#quantum">so quantum computers do not break it</a></li>
           </ol>
         </div>
         <div class="step">
@@ -762,6 +765,39 @@ footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; 
     </div>
   </section>
 
+  <section id="quantum">
+    <div class="wrap split">
+      <div class="sec-head">
+        <h2>Built to outlast <em>quantum computers.</em></h2>
+        <p>A large quantum computer would break the signatures most sites and blockchains depend on. The record here does not use any. It is held by hashes, which no quantum computer is known to break.</p>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div><h3>No signatures in the record</h3><p>Every forecast, every fingerprint and every step of the timestamp proof is a SHA-256 hash. There is no private key behind the record, so there is no key for a quantum computer to work out.</p></div>
+          <div class="fig">0<small>signatures</small></div>
+        </div>
+        <div class="row">
+          <div><h3>Hashes keep their strength</h3><p>No known quantum attack on SHA-256 is practical. The strongest, Grover's search, only halves its strength, from 256 bits to 128. One of the new post-quantum signature standards, SLH-DSA, is built on this same hash.</p></div>
+          <div class="fig">256<small>bit hashes</small></div>
+        </div>
+        <div class="row">
+          <div><h3>A timestamp held by proof of work</h3><p id="q-stamp-text">The fingerprint is tied by a chain of hashes to a Bitcoin block. That block is held in place by the work stacked on top of it, not by anyone's signature. Breaking a wallet key would not move it.</p></div>
+          <div class="fig" id="q-stamp-fig">Bitcoin</div>
+        </div>
+        <div class="row">
+          <div><h3>A connection that cannot be saved now and read later</h3><p>This site agrees its encryption keys with ML-KEM, the post-quantum standard, alongside today's method, whenever your browser supports it. Current Chrome and Firefox do. <span class="q-check">Check it: openssl s_client -connect brierlab.com:443 -groups X25519MLKEM768</span></p></div>
+          <div class="fig">ML-KEM</div>
+        </div>
+        <div class="row cap">
+          <div><h3>What is not quantum resistant</h3><p>The certificate that proves this site is brierlab.com uses today's signatures, like every site's. That is why checking the record needs nothing from us: the sealed file, the fingerprint and the Bitcoin proof can all be checked on your own machine. A proof still waiting for its Bitcoin block rests on the timestamp server's word until it confirms.</p></div>
+        </div>
+        <div class="row cap" id="q-token-row" hidden>
+          <div><h3>Wallets and the token</h3><p>Wallet sign-in and the token use the chain's own signatures, as every wallet on that chain does. They decide who gets early access and paid reports. No forecast, fingerprint or score depends on them.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="closing">
     <div class="wrap">
       <h2>Judge it by <em>the readouts.</em></h2>
@@ -917,6 +953,10 @@ footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; 
         : st.state === "pending"
           ? `Submitted to OpenTimestamps on ${day}. Waiting to be written into a Bitcoin block. Download the ${files}.`
           : "Pending. Until it is stamped, the sealing date is our own claim.";
+    if (st.state === "confirmed" && st.block) {
+      $("q-stamp-fig").replaceChildren(String(st.block), el("small", { textContent: "Bitcoin block" }));
+      $("q-stamp-text").append(` This record's fingerprint is in block ${st.block.toLocaleString("en-US")}.`);
+    }
   }
   // Later batches are sealed in their own files, listed under the first.
   for (const b of D.more ?? []) {
@@ -962,6 +1002,7 @@ footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; 
       );
       $("m-token-fig").textContent = k.symbol;
       $("m-token-row").hidden = false;
+      $("q-token-row").hidden = false;
     }
     // The trials a visitor can still ask for a report on get their own view.
     const canAsk = OD.ready && (OD.perDay > 0 || OD.token);
