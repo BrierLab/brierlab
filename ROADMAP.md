@@ -2,7 +2,7 @@
 
 The aim is a research lab whose every claim is sealed before the answer is known and scored where anyone can check it. That standing has to be earned on the record, so this page says what is live, what is built and waiting, and what is not built.
 
-This is the text of https://brierlab.com/roadmap as of 30 November 2026. Each item is marked Live (usable on the site today), Built, waiting (finished, needs trial results or a market to exist) or Not built.
+This is the text of https://brierlab.com/roadmap as of 7 December 2026. Each item is marked Live (usable on the site today), Built, waiting (finished, needs trial results or a market to exist) or Not built.
 
 ## Phase 00: The foundation (Today)
 
@@ -61,7 +61,7 @@ From one lab's forecasts on one kind of question to a shared record that other r
 
 | Item | State | What it is | Token use, once a token exists |
 |---|---|---|---|
-| Seals written on chain | Not built | Today each batch fingerprint is timestamped in Bitcoin through OpenTimestamps. The plan is to also write every fingerprint to a public smart contract chain, so any contract or agent can check a forecast without trusting this site. |  |
+| Seals written on chain | Live | Every batch fingerprint is timestamped in Bitcoin through OpenTimestamps and, since 7 December 2026, also written to the lab's seal registry contract on Elysium (https://elysium.kinetiq.xyz/address/0x385c0ebd38e42de82eb7bf495695dbbe81bb80dd). Any contract or agent on that chain can check a forecast against it without trusting this site, and a fingerprint written there cannot be changed or removed. Reports made on request and open bench entries are not in the contract yet. |  |
 | New fields, by a fixed rule | Not built | A new kind of question is taken on only when three things hold: the question is registered in public before the answer exists, the answer arrives on a known date from a named source, and enough past cases exist to test a forecaster before it is trusted. |  |
 | Outside labs on the same record | Live | Any lab, model or person can seal forecasts on the open trials at https://brierlab.com/bench and is scored by the same rules, next to the lab's own forecasters. No entry has been scored yet. | Hold the token to seal daily, and to read sealed files and the field's spread first. |
 | A door for agents | Live | Software agents can read the record, check a forecast, run the learned model, enter the open bench and order an evidence report through one address, https://brierlab.com/mcp. No account is needed. See https://brierlab.com/agents. |  |

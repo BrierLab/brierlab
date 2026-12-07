@@ -1,0 +1,59 @@
+{
+ "chainId": 99901,
+ "chain": "Elysium",
+ "explorer": "https://elysium.kinetiq.xyz",
+ "address": "0x385c0ebd38e42de82eb7bf495695dbbe81bb80dd",
+ "lab": "0x8661e3052a3c734af2a2215bdbc7443dac565fd0",
+ "deployTx": "0xd57b8f190b7a8155be933a61807b2c1acfa0f4345f3fbc2cb75c707adea1568a",
+ "deployedAt": "2026-12-07T18:23:40.000Z",
+ "seals": {
+  "live-2026-11-22": {
+   "root": "03bee5ef2bef4699cdfff74c78cd6eba55bfddbcb690ffe378da4e2b8e5d6b3c",
+   "count": 539,
+   "tx": "0x4fddbf3743523b5afbab546755ed0709ec120945b58eeae13edf221621436b6a",
+   "at": "2026-12-07T18:23:42.000Z"
+  },
+  "live-2026-11-23-baseline": {
+   "root": "5a7c6aef66f41c2d649143b4fa48cfb8c08cdefd255213d718e62cedddfbbf90",
+   "count": 505,
+   "tx": "0x904b7f701cef5c3f7fcc716f77a0476de7af70d70b19eb77ec7175625aa24490",
+   "at": "2026-12-07T18:23:43.000Z"
+  },
+  "live-2026-11-25-ml": {
+   "root": "9c4951c766a187bf703ad0b6a041bdff5136365e1e2679d5e2ed755a6a285e5b",
+   "count": 505,
+   "tx": "0xa586ce7e1d51ffc326fdf4a34b95997968e785d274299ab50bf897783413b8fd",
+   "at": "2026-12-07T18:23:44.000Z"
+  },
+  "live-2026-11-25b-ml": {
+   "root": "bfa76901596382a77a2f8533ba619175283a3be6af53da432597cf66640a017b",
+   "count": 505,
+   "tx": "0xade90324cb76556690cb79d74a66fb1920f017dbc2a336f86f48338948a86718",
+   "at": "2026-12-07T18:23:46.000Z"
+  },
+  "live-2026-11-27-ml": {
+   "root": "6b2ec665a62bb55af0bf110939387f3dee04b9dce3787b926527cfe195aef34e",
+   "count": 505,
+   "tx": "0xeeba62b813461829f84b47b9eb95cdc6c26bea6303131af60cab77a0b81d973d",
+   "at": "2026-12-07T18:23:47.000Z"
+  },
+  "live-2026-11-28-baseline": {
+   "root": "9a563b53730cb80e23e33684f801eeecb0d68149770c0a26e5f2274e58cc0e6a",
+   "count": 230,
+   "tx": "0xbb56ce670a98e356ee7a7031f48315a27fbc2dda5523d3236b9b47e7ee16829e",
+   "at": "2026-12-07T18:23:49.000Z"
+  },
+  "live-2026-11-28-ml": {
+   "root": "c387cfd523644d95de4046b7648eec735e59aa5c28d9b82d2a9c00e58b21dbdf",
+   "count": 230,
+   "tx": "0xa73b625e582db1aa77c8a3ca16c010274f23b36a3b7bd68f914ec1b718db1236",
+   "at": "2026-12-07T18:23:50.000Z"
+  },
+  "live-2026-11-28": {
+   "root": "fd563c78a825b9c7dfc7f5c0ee7c100718128da3858f969991efa9ac2db4029d",
+   "count": 230,
+   "tx": "0x692d6910ffd530a6a48bd14c38af3dfe5df8ac7883906ef93a47e4d78727d20b",
+   "at": "2026-12-07T18:23:51.000Z"
+  }
+ }
+}

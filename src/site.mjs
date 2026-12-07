@@ -298,7 +298,16 @@ const log = [
   },
 ];
 
+// The seal registry contract on Elysium (src/chainseal.mjs): where it is and
+// which fingerprints have been written to it. Absent until it is deployed.
+const onchainPath = process.env.ONCHAIN_FILE ?? "data/onchain.json";
+const onchain = existsSync(onchainPath) ? JSON.parse(readFileSync(onchainPath, "utf8")) : null;
+const chain = onchain && Object.keys(onchain.seals).length
+  ? { chain: onchain.chain, chainId: onchain.chainId, explorer: onchain.explorer, address: onchain.address, seals: Object.fromEntries(Object.entries(onchain.seals).map(([name, s]) => [name, { tx: s.tx, at: s.at }])) }
+  : null;
+
 const data = {
+  chain,
   seal: {
     name: sealName,
     root: seal.root,

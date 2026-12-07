@@ -4,7 +4,8 @@
 // /api/reports: evidence reports made on request (src/ondemand.mjs); and the
 // wallet routes, which stay off until a token address is set (src/token.mjs).
 import { board, entryFile, field, submit } from "./bench.mjs";
-import { mcp } from "./mcp.mjs";
+import { mcp, sealNames } from "./mcp.mjs";
+import { chainProof } from "./merkle.mjs";
 import { commission, getReport, listReports } from "./ondemand.mjs";
 import { Refused, holds, signIn, signInText, signedInAs, tokenInfo } from "./token.mjs";
 
@@ -73,6 +74,19 @@ async function routes(request, env, ctx, url) {
   if (path === "/api/report" && request.method === "POST") return commission(request, env, ctx);
   const one = path.match(/^\/api\/report\/(NCT\d{8})(?:\.(txt|ots))?$/);
   if (one && get) return getReport(env, one[1], one[2]);
+
+  // The proof that one published forecast is in a batch written to the seal
+  // registry on Elysium (src/merkle.mjs).
+  const proof = path.match(/^\/api\/proof\/(NCT\d{8})$/);
+  if (proof && get) {
+    const text = await (await env.ASSETS.fetch(new URL("/data.js", url))).text();
+    const d = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    const t = d.trials.find((x) => x.nct === proof[1]);
+    const sealed = (name) => env.ASSETS.fetch(new URL(`/sealed/${name}.json`, url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const found = t && (await chainProof(d.chain, sealNames(d), t.leaf, sealed));
+    if (!found) return null;
+    return Response.json(found, { headers: { "cache-control": "public, max-age=600" } });
+  }
 
   // The open bench (src/bench.mjs): outside forecasts, sealed and scored.
   if (path === "/api/bench" && get) return board(request, env);

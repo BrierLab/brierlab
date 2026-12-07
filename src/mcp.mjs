@@ -4,6 +4,8 @@
 // open bench, and order an evidence report. Every tool goes through the same
 // routes as the pages, so the same limits and refusals apply. One request,
 // one JSON answer: no sessions and no streams.
+import { chainProof } from "./merkle.mjs";
+
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const SITE = "https://brierlab.com";
 
@@ -39,7 +41,7 @@ export const TOOLS = [
   {
     name: "get_forecast",
     title: "One trial's forecasts",
-    description: "Every forecast the lab sealed on one trial, the reasoning, the forecast's hash, and what is needed to check the hash against the timestamped fingerprint.",
+    description: "Every forecast the lab sealed on one trial, the reasoning, the forecast's hash, what is needed to check the hash against the timestamped fingerprint, and the proof a contract on Elysium needs to check it against the lab's seal registry there.",
     inputSchema: { type: "object", properties: { nct: str("The trial number, for example NCT06839066.") }, required: ["nct"] },
     annotations: { readOnlyHint: true },
   },
@@ -147,6 +149,9 @@ const brief = (t) => ({ nct: t.nct, title: t.title, sponsor: t.sponsor, phase: t
 
 class Bad extends Error {}
 
+// The public sealed files that hold published forecasts, first record first.
+export const sealNames = (d) => [d.seal.name, ...(d.more ?? []).map((b) => b.name)];
+
 // Run one of the site's own routes and hand back what it said.
 async function viaSite(api, method, path, body) {
   const res = await api(method, path, body);
@@ -165,6 +170,7 @@ const tools = {
       note: d.scored === 0 ? "No forecast has been scored yet, so no accuracy is claimed." : undefined,
       fingerprint: { root: d.seal.root, sealedAt: d.seal.sealedAt, bitcoinTimestamp: d.seal.stamp ?? null },
       files: { sealedForecasts: `${SITE}/sealed/${d.seal.name}.json`, timestampProof: `${SITE}/sealed/${d.seal.name}.root.ots` },
+      elysium: d.chain ? { chain: d.chain.chain, chainId: d.chain.chainId, contract: d.chain.address, explorer: `${d.chain.explorer}/address/${d.chain.address}`, note: "Every batch fingerprint is also written to this contract. get_forecast returns the proof to check one forecast against it." } : undefined,
       results: { lastChecked: d.results.checkedAt, trialsPastFinishDate: d.results.pastFinish, resultsKnown: d.results.reported, notCounted: d.results.notCounted },
       scoring: "Brier score: the squared gap between the forecast and what happened, averaged. Lower is better; always saying 50% scores 0.25. A forecast counts only if it was sealed at least one full day before the result was reported.",
       source: "https://github.com/BrierLab/brierlab",
@@ -191,6 +197,8 @@ const tools = {
     const d = await record(env, request);
     const t = d.trials.find((x) => x.nct === id);
     if (!t) throw new Bad("That trial is not on the sealed record. Use search_trials to find one that is.");
+    const sealed = (name) => env.ASSETS.fetch(new URL(`/sealed/${name}.json`, request.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const onChain = await chainProof(d.chain, sealNames(d), t.leaf, sealed);
     return {
       ...brief(t),
       enrollment: t.enrollment,
@@ -206,6 +214,7 @@ const tools = {
         leaf: t.leaf,
         root: d.seal.root,
         sealedAt: d.seal.sealedAt,
+        elysium: onChain ?? undefined,
         howToCheck: `Find this trial in ${SITE}/sealed/${d.seal.name}.json. Each entry there carries the fields that were hashed and the resulting leaf. Recompute sha256 over the JSON of {nct, method, probability, model, madeAt}, then fold all leaves pairwise (sorted by nct and method, an odd one paired with itself) to reach the root. The root is timestamped in ${SITE}/sealed/${d.seal.name}.root.ots.`,
       },
       registry: `https://clinicaltrials.gov/study/${t.nct}`,
