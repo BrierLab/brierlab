@@ -1,7 +1,8 @@
-// Write the batch fingerprints to the seal registry contract on Elysium, so a
+// Write the batch fingerprints to the lab's seal registry contract, so a
 // contract or an agent on that chain can check a forecast without this site.
 // The Bitcoin timestamp stays the proof of when a batch was sealed; the
-// contract adds a copy that other contracts can read.
+// contract adds a copy that other contracts can read. The registry lives on
+// Robinhood Chain, with an earlier copy on Elysium that is kept up to date.
 //
 //   node src/chainseal.mjs deploy            deploy contracts/src/SealRegistry.sol
 //   node src/chainseal.mjs push              write every fingerprint not yet on chain
@@ -9,19 +10,33 @@
 //   node src/chainseal.mjs proof <seal> <nct> [method]
 //                                            the inputs to proves() for one forecast
 //
-// Needs Foundry (forge, cast) on the PATH or in ~/.foundry/bin. Reads the
-// chain through CHAIN_RPC or ~/.config/readout/rpc_url, and signs with the
-// key in CHAIN_KEY_FILE or ~/.config/readout/deployer_key. What was written
-// is recorded in data/onchain.json (ONCHAIN_FILE overrides, for rehearsals).
+// SEAL_CHAIN=robinhood or SEAL_CHAIN=elysium picks the chain. Without it, deploy and
+// proof use Robinhood Chain, and push and status cover every chain that has
+// a contract. Needs Foundry (forge, cast) on the PATH or in ~/.foundry/bin.
+// Reads each chain through SEAL_CHAIN_RPC or the chain's file in ~/.config/readout,
+// and signs with the key in SEAL_CHAIN_KEY_FILE or ~/.config/readout/deployer_key.
+// What was written is recorded per chain under data/ (ONCHAIN_FILE overrides,
+// for rehearsals).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { leafText } from "./record.mjs";
 
-export const CHAIN_ID = 99901;
-const EXPLORER = "https://elysium.kinetiq.xyz";
-const RECORD = process.env.ONCHAIN_FILE ?? "data/onchain.json";
+// The chains the registry is on. The first is the lab's home; the site and
+// the agent tools lead with it.
+export const CHAINS = {
+  robinhood: { id: 4663, name: "Robinhood Chain", explorer: "https://robinhoodchain.blockscout.com", record: "data/onchain-robinhood.json", rpcFile: "rh_rpc_url" },
+  elysium: { id: 99901, name: "Elysium", explorer: "https://elysium.kinetiq.xyz", record: "data/onchain.json", rpcFile: "rpc_url" },
+};
+export const HOME_CHAIN = "robinhood";
+if (process.env.SEAL_CHAIN && !CHAINS[process.env.SEAL_CHAIN]) throw new Error(`SEAL_CHAIN must be one of ${Object.keys(CHAINS).join(", ")}`);
+let C = CHAINS[process.env.SEAL_CHAIN ?? HOME_CHAIN];
+let RECORD = process.env.ONCHAIN_FILE ?? C.record;
+const pick = (k) => {
+  C = CHAINS[k];
+  RECORD = process.env.ONCHAIN_FILE ?? C.record;
+};
 const sha256 = (data) => createHash("sha256").update(data).digest();
 
 // The sibling hashes from one leaf up to the root, for the tree src/seal.mjs
@@ -74,16 +89,20 @@ const saveRecord = (r) => writeFileSync(RECORD, JSON.stringify(r, null, 1) + "\n
 
 function tools() {
   const env = { ...process.env, PATH: `${process.env.PATH}:${homedir()}/.foundry/bin` };
-  const rpc = process.env.CHAIN_RPC ?? readFileSync(`${homedir()}/.config/readout/rpc_url`, "utf8").trim();
-  const run = (bin, args, opts = {}) => execFileSync(bin, args, { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts }).trim();
-  const cast = (...args) => run("cast", [...args, "--rpc-url", rpc]);
+  const rpc = process.env.SEAL_CHAIN_RPC ?? readFileSync(`${homedir()}/.config/readout/${C.rpcFile}`, "utf8").trim();
+  // The endpoint goes to cast and forge through the environment, so it does
+  // not show up in the machine's process list.
+  env.ETH_RPC_URL = rpc;
+  const run = (bin, args, opts = {}) => execFileSync(bin, args, { env: { ...env, ...opts.env }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], cwd: opts.cwd }).trim();
+  const cast = (...args) => run("cast", args);
+  const sign = (bin, args, opts = {}) => run(bin, [...args, "--private-key", key()], opts);
   const chain = Number(cast("chain-id"));
-  if (chain !== CHAIN_ID) throw new Error(`the endpoint answers for chain ${chain}, not Elysium (${CHAIN_ID})`);
-  return { run, cast, rpc };
+  if (chain !== C.id) throw new Error(`the endpoint answers for chain ${chain}, not ${C.name} (${C.id})`);
+  return { run, cast, sign };
 }
 
 function key() {
-  const path = process.env.CHAIN_KEY_FILE ?? `${homedir()}/.config/readout/deployer_key`;
+  const path = process.env.SEAL_CHAIN_KEY_FILE ?? `${homedir()}/.config/readout/deployer_key`;
   if (!existsSync(path)) throw new Error(`no signing key at ${path}`);
   return readFileSync(path, "utf8").trim();
 }
@@ -93,17 +112,15 @@ const blockTime = (cast, block) => new Date(Number(cast("block", String(Number(b
 
 function deploy() {
   if (readRecord()) throw new Error(`${RECORD} already names a contract; it is never replaced`);
-  const { run, cast, rpc } = tools();
-  const out = JSON.parse(
-    run("forge", ["create", "src/SealRegistry.sol:SealRegistry", "--broadcast", "--json", "--rpc-url", rpc, "--private-key", key()], { cwd: "contracts" }),
-  );
+  const { cast, sign } = tools();
+  const out = JSON.parse(sign("forge", ["create", "src/SealRegistry.sol:SealRegistry", "--broadcast", "--json"], { cwd: "contracts" }));
   const address = out.deployedTo.toLowerCase();
   const r = receipt(cast, out.transactionHash);
   if (r.status !== "0x1") throw new Error("the deployment transaction failed");
   const record = {
-    chainId: CHAIN_ID,
-    chain: "Elysium",
-    explorer: EXPLORER,
+    chainId: C.id,
+    chain: C.name,
+    explorer: C.explorer,
     address,
     lab: out.deployer.toLowerCase(),
     deployTx: out.transactionHash,
@@ -123,11 +140,11 @@ function sealOf(cast, address, root) {
 function push() {
   const record = readRecord();
   if (!record) throw new Error("deploy first");
-  const { cast } = tools();
+  const { cast, sign } = tools();
   for (const s of sealList()) {
     const have = sealOf(cast, record.address, s.root);
     if (!have.at) {
-      const out = JSON.parse(cast("send", record.address, "seal(bytes32,uint32,string)", `0x${s.root}`, String(s.count), s.name, "--json", "--private-key", key()));
+      const out = JSON.parse(sign("cast", ["send", record.address, "seal(bytes32,uint32,string)", `0x${s.root}`, String(s.count), s.name, "--json"]));
       if (out.status !== "0x1") throw new Error(`${s.name}: the transaction failed`);
       record.seals[s.name] = { root: s.root, count: s.count, tx: out.transactionHash, at: blockTime(cast, out.blockNumber) };
       saveRecord(record);
@@ -143,8 +160,9 @@ function push() {
 
 function status() {
   const record = readRecord();
-  if (!record) return console.log("no contract deployed");
+  if (!record) return console.log(`${C.name}: no contract deployed`);
   const { cast } = tools();
+  console.log(C.name);
   let ok = true;
   for (const s of sealList()) {
     const have = sealOf(cast, record.address, s.root);
@@ -166,12 +184,20 @@ function proof(name, nct, method) {
   if (leaf.toString("hex") !== f.leaf) throw new Error("the forecast's text does not hash to its recorded leaf");
   const { proof, root } = merkleProof(seal.forecasts.map((x) => Buffer.from(x.leaf, "hex")), index);
   if (root.toString("hex") !== seal.root || !foldProof(leaf, index, proof).equals(root)) throw new Error("the proof does not reach the root");
-  console.log(JSON.stringify({ contract: readRecord()?.address ?? null, root: `0x${seal.root}`, text, leaf: `0x${f.leaf}`, index, proof: proof.map((p) => `0x${p.toString("hex")}`) }, null, 1));
+  console.log(JSON.stringify({ chain: C.name, chainId: C.id, contract: readRecord()?.address ?? null, root: `0x${seal.root}`, text, leaf: `0x${f.leaf}`, index, proof: proof.map((p) => `0x${p.toString("hex")}`) }, null, 1));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [cmd, ...args] = process.argv.slice(2);
-  const run = { deploy, push, status, proof: () => proof(...args) }[cmd];
+  // push and status cover every chain with a contract unless one is named.
+  const each = (fn) => () => {
+    if (process.env.SEAL_CHAIN || process.env.ONCHAIN_FILE) return fn();
+    for (const k of Object.keys(CHAINS)) {
+      pick(k);
+      if (readRecord()) fn();
+    }
+  };
+  const run = { deploy, push: each(push), status: each(status), proof: () => proof(...args) }[cmd];
   if (!run) {
     console.error("usage: node src/chainseal.mjs deploy | push | status | proof <seal> <nct> [method]");
     process.exit(1);
@@ -180,7 +206,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     run();
   } catch (e) {
     // A failed command's message repeats its arguments; never print the key.
-    console.error(String(e.stderr || e.message).replace(/--private-key\s+\S+/g, "--private-key [hidden]"));
+    console.error(String(e.stderr || e.message).replace(/--private-key\s+\S+/g, "--private-key [hidden]").replace(/https?:\/\/\S+/g, "[endpoint]"));
     process.exit(1);
   }
 }

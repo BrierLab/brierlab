@@ -5,13 +5,13 @@
 // wrangler.jsonc, opens the holders-first window on every held batch, builds
 // the site, deploys, and then checks what the live site serves.
 // Add --dry to stop before anything is written or deployed.
-// Needs RPC_URL in the environment or in ~/.config/readout/rpc_url, and the
+// Needs RPC_URL in the environment or in ~/.config/readout/rh_rpc_url, and the
 // worker must already have its own RPC_URL secret.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
-const CHAIN_ID = 99901; // Elysium
+const CHAIN_ID = 4663; // Robinhood Chain
 const SITE = "https://brierlab.com";
 const BURN = "0x000000000000000000000000000000000000dead";
 const args = process.argv.slice(2).filter((a) => a !== "--dry");
@@ -23,7 +23,7 @@ const stop = (why) => {
 };
 if (!/^0x[0-9a-fA-F]{40}$/.test(address ?? "")) stop("usage: node src/launch.mjs <token address> [report price] [holding amount] [--dry]");
 
-const rpcUrl = process.env.RPC_URL ?? readFileSync(`${homedir()}/.config/readout/rpc_url`, "utf8").trim();
+const rpcUrl = process.env.RPC_URL ?? readFileSync(`${homedir()}/.config/readout/rh_rpc_url`, "utf8").trim();
 async function rpc(method, params) {
   const res = await fetch(rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
   const body = await res.json();

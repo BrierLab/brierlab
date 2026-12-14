@@ -76,7 +76,7 @@ async function routes(request, env, ctx, url) {
   if (one && get) return getReport(env, one[1], one[2]);
 
   // The proof that one published forecast is in a batch written to the seal
-  // registry on Elysium (src/merkle.mjs).
+  // registry (src/merkle.mjs).
   const proof = path.match(/^\/api\/proof\/(NCT\d{8})$/);
   if (proof && get) {
     const text = await (await env.ASSETS.fetch(new URL("/data.js", url))).text();

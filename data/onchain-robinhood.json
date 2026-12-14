@@ -1,0 +1,59 @@
+{
+ "chainId": 4663,
+ "chain": "Robinhood Chain",
+ "explorer": "https://robinhoodchain.blockscout.com",
+ "address": "0x385c0ebd38e42de82eb7bf495695dbbe81bb80dd",
+ "lab": "0x8661e3052a3c734af2a2215bdbc7443dac565fd0",
+ "deployTx": "0xc4c4d99764f9b476abea25809f988d25b74d50e24f155334935e17ae4aa79e24",
+ "deployedAt": "2026-12-14T19:26:20.000Z",
+ "seals": {
+  "live-2026-11-22": {
+   "root": "03bee5ef2bef4699cdfff74c78cd6eba55bfddbcb690ffe378da4e2b8e5d6b3c",
+   "count": 539,
+   "tx": "0x9da60b936cb7ddb8ee99c9da33b260daef5cc0566aee45d3386c3ad0b669faf3",
+   "at": "2026-12-14T19:26:22.000Z"
+  },
+  "live-2026-11-23-baseline": {
+   "root": "5a7c6aef66f41c2d649143b4fa48cfb8c08cdefd255213d718e62cedddfbbf90",
+   "count": 505,
+   "tx": "0xed961336b44bc3ba229e439c478530c18b2764b7ade0559d37547e7ea67c587d",
+   "at": "2026-12-14T19:26:23.000Z"
+  },
+  "live-2026-11-25-ml": {
+   "root": "9c4951c766a187bf703ad0b6a041bdff5136365e1e2679d5e2ed755a6a285e5b",
+   "count": 505,
+   "tx": "0x95246477de3fbbd7c74d59193008b6ef1104b6d9b0e004f9722002da21d6719e",
+   "at": "2026-12-14T19:26:24.000Z"
+  },
+  "live-2026-11-25b-ml": {
+   "root": "bfa76901596382a77a2f8533ba619175283a3be6af53da432597cf66640a017b",
+   "count": 505,
+   "tx": "0x8dccb98e1a087ab0848e9dd6c0e1e84e19dbd212a67c3e3951bd2b9c860eacf0",
+   "at": "2026-12-14T19:26:25.000Z"
+  },
+  "live-2026-11-27-ml": {
+   "root": "6b2ec665a62bb55af0bf110939387f3dee04b9dce3787b926527cfe195aef34e",
+   "count": 505,
+   "tx": "0x041c891a933c41775a07dd1eb35c14aa637d8c4e378650e5e193a06f525a9bc4",
+   "at": "2026-12-14T19:26:26.000Z"
+  },
+  "live-2026-11-28-baseline": {
+   "root": "9a563b53730cb80e23e33684f801eeecb0d68149770c0a26e5f2274e58cc0e6a",
+   "count": 230,
+   "tx": "0x97f38262043c3c1b2f1bbfbe07bb1c85c91dea90dc05ef9df5b1a9637d0be277",
+   "at": "2026-12-14T19:26:27.000Z"
+  },
+  "live-2026-11-28-ml": {
+   "root": "c387cfd523644d95de4046b7648eec735e59aa5c28d9b82d2a9c00e58b21dbdf",
+   "count": 230,
+   "tx": "0xd7a3f0b7620c39b9075133a0a854d2dbea9a5b5492daaa455dd413cb5e9d6f09",
+   "at": "2026-12-14T19:26:28.000Z"
+  },
+  "live-2026-11-28": {
+   "root": "fd563c78a825b9c7dfc7f5c0ee7c100718128da3858f969991efa9ac2db4029d",
+   "count": 230,
+   "tx": "0x90b0bea6613ffce0c3832a772375f978887174530534d0fc43dad6e1226452bb",
+   "at": "2026-12-14T19:26:29.000Z"
+  }
+ }
+}

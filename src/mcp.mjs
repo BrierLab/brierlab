@@ -41,7 +41,7 @@ export const TOOLS = [
   {
     name: "get_forecast",
     title: "One trial's forecasts",
-    description: "Every forecast the lab sealed on one trial, the reasoning, the forecast's hash, what is needed to check the hash against the timestamped fingerprint, and the proof a contract on Elysium needs to check it against the lab's seal registry there.",
+    description: "Every forecast the lab sealed on one trial, the reasoning, the forecast's hash, what is needed to check the hash against the timestamped fingerprint, and the proof a contract on Robinhood Chain needs to check it against the lab's seal registry there.",
     inputSchema: { type: "object", properties: { nct: str("The trial number, for example NCT06839066.") }, required: ["nct"] },
     annotations: { readOnlyHint: true },
   },
@@ -170,7 +170,16 @@ const tools = {
       note: d.scored === 0 ? "No forecast has been scored yet, so no accuracy is claimed." : undefined,
       fingerprint: { root: d.seal.root, sealedAt: d.seal.sealedAt, bitcoinTimestamp: d.seal.stamp ?? null },
       files: { sealedForecasts: `${SITE}/sealed/${d.seal.name}.json`, timestampProof: `${SITE}/sealed/${d.seal.name}.root.ots` },
-      elysium: d.chain ? { chain: d.chain.chain, chainId: d.chain.chainId, contract: d.chain.address, explorer: `${d.chain.explorer}/address/${d.chain.address}`, note: "Every batch fingerprint is also written to this contract. get_forecast returns the proof to check one forecast against it." } : undefined,
+      sealRegistry: d.chain
+        ? {
+            chain: d.chain.chain,
+            chainId: d.chain.chainId,
+            contract: d.chain.address,
+            explorer: `${d.chain.explorer}/address/${d.chain.address}`,
+            alsoOn: (d.chain.also ?? []).map((c) => ({ chain: c.chain, chainId: c.chainId, contract: c.address, explorer: `${c.explorer}/address/${c.address}` })),
+            note: "Every batch fingerprint is also written to this contract. get_forecast returns the proof to check one forecast against it.",
+          }
+        : undefined,
       results: { lastChecked: d.results.checkedAt, trialsPastFinishDate: d.results.pastFinish, resultsKnown: d.results.reported, notCounted: d.results.notCounted },
       scoring: "Brier score: the squared gap between the forecast and what happened, averaged. Lower is better; always saying 50% scores 0.25. A forecast counts only if it was sealed at least one full day before the result was reported.",
       source: "https://github.com/BrierLab/brierlab",
@@ -214,7 +223,7 @@ const tools = {
         leaf: t.leaf,
         root: d.seal.root,
         sealedAt: d.seal.sealedAt,
-        elysium: onChain ?? undefined,
+        sealRegistry: onChain ?? undefined,
         howToCheck: `Find this trial in ${SITE}/sealed/${d.seal.name}.json. Each entry there carries the fields that were hashed and the resulting leaf. Recompute sha256 over the JSON of {nct, method, probability, model, madeAt}, then fold all leaves pairwise (sorted by nct and method, an odd one paired with itself) to reach the root. The root is timestamped in ${SITE}/sealed/${d.seal.name}.root.ots.`,
       },
       registry: `https://clinicaltrials.gov/study/${t.nct}`,

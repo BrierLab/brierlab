@@ -46,10 +46,13 @@ test("the worker's proof builder agrees with the sealing tool and gives what the
     assert.equal(a.root, seal.root);
     assert.deepEqual(a.proof, b.proof.map((p) => p.toString("hex")));
   }
-  const chain = { chain: "Elysium", chainId: 99901, explorer: "https://example.invalid", address: "0x" + "1".repeat(40), seals: { "live-2026-11-22": { tx: "0x" + "2".repeat(64), at: "2026-12-07T00:00:00.000Z" } } };
+  const second = { chain: "Elysium", chainId: 99901, explorer: "https://two.invalid", address: "0x" + "1".repeat(40), seals: { "live-2026-11-22": { tx: "0x" + "3".repeat(64), at: "2026-12-07T00:00:00.000Z" } } };
+  const chain = { chain: "Robinhood Chain", chainId: 4663, explorer: "https://example.invalid", address: "0x" + "1".repeat(40), seals: { "live-2026-11-22": { tx: "0x" + "2".repeat(64), at: "2026-12-14T00:00:00.000Z" } }, also: [second] };
   const f = seal.forecasts[268];
   const p = await chainProof(chain, ["live-2026-11-22"], f.leaf, async () => seal);
   assert.equal(p.index, 268);
+  assert.equal(p.chainId, 4663);
+  assert.deepEqual(p.alsoOn.map((c) => c.chainId), [99901]);
   assert.equal(p.root, `0x${seal.root}`);
   assert.equal(sha256(p.text).toString("hex"), f.leaf);
   assert.ok(foldProof(Buffer.from(f.leaf, "hex"), p.index, p.proof.map((x) => Buffer.from(x.slice(2), "hex"))).equals(Buffer.from(seal.root, "hex")));

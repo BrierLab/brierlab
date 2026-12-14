@@ -751,7 +751,7 @@ footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; 
         </div>
         <div class="root-line"><b>Fingerprint of this record</b><span id="root"></span></div>
         <div class="root-line plain"><b>Outside timestamp</b><span id="stamp"></span></div>
-        <div class="root-line plain" id="chain-line" hidden><b>On Elysium</b><span id="chain"></span></div>
+        <div class="root-line plain" id="chain-line" hidden><b id="chain-name">On chain</b><span id="chain"></span></div>
       </div>
       <div>
         <div class="seg" role="group" aria-label="Which check to show">
@@ -790,7 +790,7 @@ footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; 
           <div class="fig">ML-KEM</div>
         </div>
         <div class="row cap">
-          <div><h3>What is not quantum resistant</h3><p>The certificate that proves this site is brierlab.com uses today's signatures, like every site's. That is why checking the record needs nothing from us: the sealed file, the fingerprint and the Bitcoin proof can all be checked on your own machine. A proof still waiting for its Bitcoin block rests on the timestamp server's word until it confirms. The copy of each fingerprint on Elysium was written by a signed transaction, so it rests on today's signatures too. It is there for contracts and agents to read; the Bitcoin proof is what dates the record.</p></div>
+          <div><h3>What is not quantum resistant</h3><p>The certificate that proves this site is brierlab.com uses today's signatures, like every site's. That is why checking the record needs nothing from us: the sealed file, the fingerprint and the Bitcoin proof can all be checked on your own machine. A proof still waiting for its Bitcoin block rests on the timestamp server's word until it confirms. The copy of each fingerprint in the lab's contract on Robinhood Chain was written by a signed transaction, so it rests on today's signatures too. It is there for contracts and agents to read; the Bitcoin proof is what dates the record.</p></div>
         </div>
         <div class="row cap" id="q-token-row" hidden>
           <div><h3>Wallets and the token</h3><p>Wallet sign-in and the token use the chain's own signatures, as every wallet on that chain does. They decide who gets early access and paid reports. No forecast, fingerprint or score depends on them.</p></div>
@@ -959,15 +959,16 @@ footer .top a:not(.brand) { font: 400 14px/1 var(--sans); text-transform: none; 
       $("q-stamp-text").append(` This record's fingerprint is in block ${st.block.toLocaleString("en-US")}.`);
     }
   }
-  // The seal registry contract on Elysium, once the fingerprint is in it.
+  // The seal registry contract, once the fingerprint is in it.
   const onChain = (name) => {
     const w = D.chain?.seals[name];
-    return w ? ` Written to Elysium ${day(w.at.slice(0, 10))}: <a href="${D.chain.explorer}/tx/${w.tx}" rel="noopener">transaction</a>.` : "";
+    return w ? ` Written to ${D.chain.chain} ${day(w.at.slice(0, 10))}: <a href="${D.chain.explorer}/tx/${w.tx}" rel="noopener">transaction</a>.` : "";
   };
   if (D.chain?.seals[D.seal.name]) {
     const w = D.chain.seals[D.seal.name];
     const n = Object.keys(D.chain.seals).length;
-    $("chain").innerHTML = `This fingerprint and ${n - 1} others are written to the lab's <a href="${D.chain.explorer}/address/${D.chain.address}" rel="noopener">seal registry contract</a> on Elysium (<a href="${D.chain.explorer}/tx/${w.tx}" rel="noopener">transaction</a>, ${day(w.at.slice(0, 10))}). A contract or an agent on that chain can check any forecast against it without asking this site, and a fingerprint written there can never be changed or removed. The Bitcoin timestamp above stays the proof of the sealing date: the copy on Elysium is newer and was written with a signed transaction.`;
+    $("chain").innerHTML = `This fingerprint and ${n - 1} others are written to the lab's <a href="${D.chain.explorer}/address/${D.chain.address}" rel="noopener">seal registry contract</a> on ${D.chain.chain} (<a href="${D.chain.explorer}/tx/${w.tx}" rel="noopener">transaction</a>, ${day(w.at.slice(0, 10))}). A contract or an agent on that chain can check any forecast against it without asking this site, and a fingerprint written there can never be changed or removed.${(D.chain.also ?? []).map((c) => ` A second copy is on <a href="${c.explorer}/address/${c.address}" rel="noopener">${c.chain}</a>.`).join("")} The Bitcoin timestamp above stays the proof of the sealing date: the copy on chain is newer and was written with a signed transaction.`;
+    $("chain-name").textContent = `On ${D.chain.chain}`;
     $("chain-line").hidden = false;
   }
   // Later batches are sealed in their own files, listed under the first.

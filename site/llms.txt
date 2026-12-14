@@ -5,7 +5,7 @@
 ## Quantum resistance
 
 - The sealed record uses SHA-256 hashes only: one per forecast, folded into one fingerprint, tied by a chain of hashes to a Bitcoin block. No signature or private key is involved, so there is nothing in it for a quantum computer to forge.
-- Every batch fingerprint is also written to a seal registry contract on Elysium (chain 99901) at 0x385c0ebd38e42de82eb7bf495695dbbe81bb80dd. `proves(bytes32 root, bytes32 leaf, uint256 index, bytes32[] proof)` returns the time the fingerprint was written there, or zero. That copy was written by a signed transaction; the Bitcoin proof is the one that uses no signature and the one that dates the sealing.
+- Every batch fingerprint is also written to a seal registry contract on Robinhood Chain (chain 4663) at 0x385c0ebd38e42de82eb7bf495695dbbe81bb80dd, with a second copy at the same address on Elysium (chain 99901). `proves(bytes32 root, bytes32 leaf, uint256 index, bytes32[] proof)` returns the time the fingerprint was written there, or zero. That copy was written by a signed transaction; the Bitcoin proof is the one that uses no signature and the one that dates the sealing.
 - brierlab.com agrees TLS keys with X25519MLKEM768 when the client offers it. Its certificate uses a classical signature, which is why the record is checkable offline from the sealed file, the fingerprint and the proof.
 
 ## For agents
@@ -17,7 +17,7 @@
 
 - [Open trials](https://brierlab.com/bench-trials.csv): trials still open to forecast, as CSV.
 - [Bench board](https://brierlab.com/api/bench): the lab's forecasters and outside entries, as JSON.
-- [Contract proof](https://brierlab.com/api/proof/NCT06842966): root, leaf, index and proof for one published forecast, ready for the contract on Elysium. Put any sealed trial number in the path.
+- [Contract proof](https://brierlab.com/api/proof/NCT06842966): root, leaf, index and proof for one published forecast, ready for the contract on Robinhood Chain; the same inputs work on the Elysium copy. Put any sealed trial number in the path.
 - [Evidence reports](https://brierlab.com/api/reports): reports made on request, and how many free ones are left today.
 
 ## Pages

@@ -1,5 +1,5 @@
 // The proof that one forecast belongs to a sealed batch, in the form the seal
-// registry contract on Elysium takes (contracts/src/SealRegistry.sol). Runs
+// registry contract takes (contracts/src/SealRegistry.sol). Runs
 // in the site's worker and in Node: hashes only, nothing from the file system.
 const unhex = (s) => Uint8Array.from(s.match(/../g), (b) => parseInt(b, 16));
 const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -56,7 +56,12 @@ export async function chainProof(chain, names, leaf, sealed) {
       text: JSON.stringify({ nct: f.nct, method: f.method, probability: f.probability, model: f.model, madeAt: f.madeAt }),
       writtenToChain: written.at,
       transaction: `${chain.explorer}/tx/${written.tx}`,
-      note: "Call the function with root, leaf, index and proof. It returns the time the fingerprint was written to the contract, or zero if the forecast is not in it. provesText takes the text in place of the leaf and hashes it for you. The Bitcoin timestamp, not this contract, is the proof of when the batch was first sealed.",
+      // The same root, leaf, index and proof work on every chain the
+      // registry is on; only the contract and the time written differ.
+      alsoOn: (chain.also ?? [])
+        .filter((c) => c.seals[name])
+        .map((c) => ({ chain: c.chain, chainId: c.chainId, contract: c.address, writtenToChain: c.seals[name].at, transaction: `${c.explorer}/tx/${c.seals[name].tx}` })),
+      note: "Call the function with root, leaf, index and proof. It returns the time the fingerprint was written to the contract, or zero if the forecast is not in it. provesText takes the text in place of the leaf and hashes it for you. The same inputs work on each chain listed under alsoOn. The Bitcoin timestamp, not this contract, is the proof of when the batch was first sealed.",
     };
   }
   return null;

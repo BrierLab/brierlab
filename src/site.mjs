@@ -298,13 +298,17 @@ const log = [
   },
 ];
 
-// The seal registry contract on Elysium (src/chainseal.mjs): where it is and
-// which fingerprints have been written to it. Absent until it is deployed.
-const onchainPath = process.env.ONCHAIN_FILE ?? "data/onchain.json";
-const onchain = existsSync(onchainPath) ? JSON.parse(readFileSync(onchainPath, "utf8")) : null;
-const chain = onchain && Object.keys(onchain.seals).length
-  ? { chain: onchain.chain, chainId: onchain.chainId, explorer: onchain.explorer, address: onchain.address, seals: Object.fromEntries(Object.entries(onchain.seals).map(([name, s]) => [name, { tx: s.tx, at: s.at }])) }
-  : null;
+// The seal registry contract (src/chainseal.mjs): where it is and which
+// fingerprints have been written to it. The first chain with a contract is
+// the lab's home and leads; the rest are listed under `also`. Absent until a
+// contract is deployed. ONCHAIN_FILE stands in for the home record in
+// rehearsals.
+const chains = [process.env.ONCHAIN_FILE ?? "data/onchain-robinhood.json", "data/onchain.json"]
+  .filter(existsSync)
+  .map((p) => JSON.parse(readFileSync(p, "utf8")))
+  .filter((o) => Object.keys(o.seals).length)
+  .map((o) => ({ chain: o.chain, chainId: o.chainId, explorer: o.explorer, address: o.address, seals: Object.fromEntries(Object.entries(o.seals).map(([name, s]) => [name, { tx: s.tx, at: s.at }])) }));
+const chain = chains.length ? { ...chains[0], also: chains.slice(1) } : null;
 
 const data = {
   chain,
